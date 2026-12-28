@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
-import { canPlay, isAlive, MIN_PLAYERS } from '../lib/game.js'
+import { canPlay, isAlive, MIN_PLAYERS, pendingToPlay } from '../lib/game.js'
 import { gsap, isCalm, useGSAP } from '../lib/motion.js'
 import Face from './Face.jsx'
 import Icon from './Icon.jsx'
-import Settings, { summaryOf } from './Settings.jsx'
 
 export function Lives({ count, total }) {
   const ref = useRef(null)
@@ -31,7 +30,7 @@ export function Lives({ count, total }) {
 }
 
 /** El último serio por fin puede reírse. */
-function Result({ winner, children }) {
+function Result({ winner, detail, children }) {
   const ref = useRef(null)
   const [mood, setMood] = useState('serious')
 
@@ -43,80 +42,81 @@ function Result({ winner, children }) {
   })
 
   return (
-    <div ref={ref} className="game result" role="status">
+    <div ref={ref} className="bar result" role="status">
       <Face mood={mood} />
       <div>
         <h2>{winner ? `Ganó ${winner.name}` : 'Nadie ganó'}</h2>
-        <p>{winner ? 'Nadie más conservó la cara seria.' : 'Todos salieron de la partida.'}</p>
+        <p>{detail ?? (winner ? 'Nadie más conservó la cara seria.' : 'Todos salieron de la partida.')}</p>
       </div>
-      {children}
+      <div className="bar-actions">{children}</div>
     </div>
   )
 }
 
-function Rules({ settings, isHost, onChange }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="rules">
-      <p>{summaryOf(settings)}</p>
-      {isHost && (
-        <button className="link-button" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <Icon name="settings" />{open ? 'Ocultar configuración' : 'Cambiar configuración'}
-        </button>
-      )}
-      {isHost && open && <Settings settings={settings} onChange={onChange} />}
-    </div>
-  )
-}
-
-/** Estado de la partida para todos; solo el anfitrión la empieza o la termina. */
-export default function Game({ room, item, isHost, onStart, onCancel, onSettings }) {
+/** Un solo lugar para lo que pasa y lo que sigue. Un aviso reciente tiene prioridad. */
+export default function Game({ room, item, myId, isHost, notice, onStart, onCancel, onNext }) {
   const { phase, winner } = room.game
+  const { queue } = room
+  const held = room.spins.length > 0
   const able = room.players.filter(canPlay).length
-  const rules = <Rules settings={room.settings} isHost={isHost} onChange={onSettings} />
-  const start = (
-    <button className={`button ${phase === 'over' ? 'button-main' : ''}`}
-      onClick={onStart} disabled={able < MIN_PLAYERS}>
-      <Icon name={phase === 'over' ? 'again' : 'flag'} />
-      {phase === 'over' ? 'Nueva partida' : 'Empezar partida'}
+  const pending = pendingToPlay(room, myId)
+  const isFault = Boolean(notice?.playerId)
+
+  // El ganador se anuncia cuando ya no quedan retos por cumplir.
+  const over = phase === 'over' && !held
+  const start = isHost && (
+    <button className="button button-main" onClick={onStart} disabled={able < MIN_PLAYERS}>
+      <Icon name={over ? 'again' : 'flag'} />{over ? 'Nueva partida' : 'Empezar partida'}
     </button>
   )
-  const missing = able < MIN_PLAYERS && (
-    <p>Para jugar, al menos {MIN_PLAYERS} personas deben estar listas y calibrar su cara seria.</p>
+  const video = isHost && (item || queue.length > 0) && (
+    <button className="button" onClick={onNext} disabled={held}>
+      <Icon name={!item ? 'play' : queue.length > 0 ? 'next' : 'stop'} />
+      {!item ? 'Solo ver' : queue.length > 0 ? 'Siguiente video' : 'Terminar video'}
+    </button>
   )
 
-  if (phase === 'playing') {
-    const alive = room.players.filter(isAlive).length
+  if (over) {
     return (
-      <div className="game">
-        <p>
-          Partida en curso, quedan {alive} con vidas.
-          {!item && ' Las risas cuentan cuando suena un video.'}
-        </p>
-        {isHost && <button className="link-button" onClick={onCancel}>Cancelar partida</button>}
-      </div>
+      <Result winner={winner} detail={able < MIN_PLAYERS && isHost ? pending : null}>
+        {video}
+        {start}
+      </Result>
     )
   }
-  // El ganador se anuncia cuando ya no quedan retos por cumplir.
-  if (phase === 'over' && room.spins.length > 0) return null
-  if (phase === 'over') {
-    return (
-      <>
-        <Result winner={winner}>
-          {isHost && start}
-          {isHost && missing}
-        </Result>
-        {rules}
-      </>
-    )
+
+  const alive = room.players.filter(isAlive).length
+  const text = () => {
+    if (held) return 'El video sigue al terminar el reto.'
+    if (phase !== 'playing') return pending ?? (isHost ? 'Todos listos.' : 'Todos listos. El anfitrión empieza la partida.')
+    if (item) return `Quedan ${alive} con vidas.`
+    if (queue.length > 0) return isHost ? 'Pon el siguiente video para seguir.' : 'El anfitrión pondrá el siguiente video.'
+    return 'Agreguen otro video para seguir jugando.'
   }
+
   return (
-    <>
-      <div className="game">
-        {isHost && start}
-        {isHost ? missing : <p>El anfitrión empieza la partida cuando todos estén listos.</p>}
-      </div>
-      {rules}
-    </>
+    <div className="bar">
+      <Status key={notice?.id ?? 'estado'} bounce={Boolean(notice)} isFault={isFault}>
+        {notice?.text ?? text()}
+      </Status>
+      {isHost && (
+        <div className="bar-actions">
+          {phase === 'playing' && <button className="link-button" onClick={onCancel}>Cancelar partida</button>}
+          {video}
+          {phase === 'waiting' && start}
+        </div>
+      )}
+    </div>
   )
+}
+
+function Status({ bounce, isFault, children }) {
+  const ref = useRef(null)
+  useGSAP(() => {
+    if (!bounce || isCalm()) return
+    gsap.from(ref.current, isFault
+      ? { scale: 0.6, rotation: -3, duration: 0.55, ease: 'back.out(3)' }
+      : { scale: 0.9, duration: 0.55, ease: 'back.out(1.5)' })
+  })
+  return <p ref={ref} className={`status ${bounce ? 'notice' : ''} ${isFault ? 'notice-fault' : ''}`}>{children}</p>
 }

@@ -20,13 +20,12 @@ export default function Challenges({ room, isHost, onAdd, onRemove }) {
   }
 
   return (
-    <section className="challenges">
-      <h2>Retos de la ruleta</h2>
+    <div className="challenges">
       {canAdd && (
         <form className="add-video" onSubmit={submit}>
           <input value={text} maxLength={CHALLENGE_MAX} aria-label="Reto nuevo"
             placeholder="Escribe un reto" onChange={(event) => setText(event.target.value)} />
-          <button className="button" disabled={full}><Icon name="plus" />Agregar reto</button>
+          <button className="button" disabled={full}><Icon name="plus" />Agregar</button>
         </form>
       )}
       <p className="empty">
@@ -44,14 +43,14 @@ export default function Challenges({ room, isHost, onAdd, onRemove }) {
               {challenge.by && <small> de {challenge.by}</small>}
             </span>
             {isHost && !locked && (
-              <button className="link-button" onClick={() => onRemove(challenge.id)}
+              <button className="icon-button" onClick={() => onRemove(challenge.id)}
                 aria-label={`Quitar el reto: ${challenge.text}`}>
-                <Icon name="cross" />Quitar
+                <Icon name="cross" />
               </button>
             )}
           </PopIn>
         ))}
       </ul>
-    </section>
+    </div>
   )
 }

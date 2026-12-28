@@ -4,6 +4,7 @@ import { createCode, peerIdFor } from '../lib/code.js'
 import * as games from '../lib/game.js'
 import { isHostMessage, isPlayerMessage } from '../lib/messages.js'
 import * as rooms from '../lib/room.js'
+import * as roulette from '../lib/roulette.js'
 import { BROADCAST_MS } from '../lib/sync.js'
 import { isUnplayable } from '../lib/youtube.js'
 import { createInbox } from './useCalls.js'
@@ -66,8 +67,9 @@ export function useRoom() {
   }, [])
 
   const stateMessage = () => {
-    const { players, queue, notice, game } = session.current.room
-    return { type: 'state', players, queue, notice, game }
+    // El video va aparte, en `playback`.
+    const { current: _, status: __, ...shared } = session.current.room
+    return { type: 'state', ...shared }
   }
 
   const playbackMessage = () => {
@@ -97,6 +99,11 @@ export function useRoom() {
     if (type === 'ready') change((r) => rooms.setReady(r, id))
     if (type === 'detector') change((r) => games.setDetecting(r, id, message.on))
     if (type === 'laughed') change((r) => games.fault(r, id, message.reason, Date.now()))
+    if (type === 'add_challenge') {
+      change((r) =>
+        roulette.addChallenge(r, { id: crypto.randomUUID(), text: message.text, playerId: id }))
+    }
+    if (type === 'spin') change((r) => roulette.spinWheel(r, message.spinId, id))
     if (type === 'add_video') {
       change((r) =>
         rooms.addVideo(r, { id: crypto.randomUUID(), videoId: message.videoId, playerId: id }))
@@ -131,12 +138,12 @@ export function useRoom() {
     conn.on('error', drop)
   }
 
-  const createRoom = (name) => {
+  const createRoom = (name, settings) => {
     close()
     const code = createCode()
     const peer = new Peer(peerIdFor(code))
     const inbox = createInbox(peer)
-    const mine = { peer, isHost: true, conns: new Map(), room: rooms.emptyRoom }
+    const mine = { peer, isHost: true, conns: new Map(), room: { ...rooms.emptyRoom, settings } }
     const isActive = () => session.current === mine
     session.current = mine
     setView({ ...HOME, phase: 'connecting', code, isHost: true })
@@ -158,7 +165,7 @@ export function useRoom() {
     keepSignaling(mine)
     peer.on('error', (error) => {
       if (!isActive() || mine.interval) return
-      if (error.type === 'unavailable-id') createRoom(name)
+      if (error.type === 'unavailable-id') createRoom(name, settings)
       else close(OFFLINE)
     })
   }
@@ -250,6 +257,11 @@ export function useRoom() {
     reportError,
     setDetecting,
     reportFault,
+    addChallenge: (text) => request({ type: 'add_challenge', text }),
+    removeChallenge: (id) => change((r) => roulette.removeChallenge(r, id)),
+    spin: (spinId) => request({ type: 'spin', spinId }),
+    finishSpin: (spinId, done) => change((r) => roulette.finishSpin(r, spinId, done)),
+    changeSettings: (settings) => change((r) => roulette.changeSettings(r, settings)),
     startGame: () => change(games.startGame),
     cancelGame: () => change(games.cancelGame),
   }

@@ -3,10 +3,12 @@ import { useCalls } from '../hooks/useCalls.js'
 import { useCamera } from '../hooks/useCamera.js'
 import { gsap, isCalm, useGSAP } from '../lib/motion.js'
 import Cameras from './Cameras.jsx'
+import Challenges from './Challenges.jsx'
 import Game from './Game.jsx'
 import Icon from './Icon.jsx'
 import { GuestPlayer, HostPlayer } from './Player.jsx'
 import Queue from './Queue.jsx'
+import Roulette from './Roulette.jsx'
 
 const NOTICE_MS = 6000
 const COPIED = 'Enlace copiado'
@@ -74,6 +76,7 @@ export default function Room({ game }) {
   })
   const me = room.players.find((player) => player.id === myId)
   const notice = useNotice(room.notice)
+  const spin = room.spins[0] ?? null
   const alive = room.game.phase === 'playing' && me?.lives > 0
   const running = (isHost ? room.status : playback?.status) === 'playing'
   const waiting = room.players.filter((player) => !player.ready).length
@@ -88,9 +91,9 @@ export default function Room({ game }) {
       </header>
 
       <main>
-        <div className="stage">
+        <div className={`stage ${spin ? 'stage-held' : ''}`}>
           {isHost && (
-            <HostPlayer item={item} onStatus={game.setStatus} onEnded={game.next}
+            <HostPlayer item={item} held={Boolean(spin)} onStatus={game.setStatus} onEnded={game.next}
               onError={game.reportError} setClock={game.setClock} />
           )}
           {!isHost && me?.ready && <GuestPlayer playback={playback} onError={game.reportError} />}
@@ -101,7 +104,11 @@ export default function Room({ game }) {
                 <Icon name="check" />Estoy listo</button>
             </div>
           )}
-          {(isHost || me?.ready) && !item && (
+          {spin && (
+            <Roulette key={spin.id} spin={spin} myId={myId} isHost={isHost}
+              onSpin={game.spin} onFinish={game.finishSpin} />
+          )}
+          {!spin && (isHost || me?.ready) && !item && (
             <div className="curtain">
               <p>
                 {room.queue.length === 0
@@ -115,12 +122,12 @@ export default function Room({ game }) {
         {isHost && (
           <div className="controls">
             <button className="button button-main" onClick={game.next}
-              disabled={!item && room.queue.length === 0}>
+              disabled={Boolean(spin) || (!item && room.queue.length === 0)}>
               <Icon name={!item ? 'play' : room.queue.length > 0 ? 'next' : 'stop'} />
               {!item ? 'Reproducir' : room.queue.length > 0 ? 'Siguiente video' : 'Terminar video'}
             </button>
             <p>
-              {waiting > 0
+              {spin ? 'El video sigue al terminar el reto.' : waiting > 0
                 ? `${waiting === 1 ? 'Falta 1 jugador' : `Faltan ${waiting} jugadores`} por estar listo${waiting === 1 ? '' : 's'}.`
                 : item ? 'Pausa o adelanta desde el video; los demás te siguen.' : ''}
             </p>
@@ -128,15 +135,18 @@ export default function Room({ game }) {
         )}
         <Notice notice={notice} />
         <Game room={room} item={item} isHost={isHost}
-          onStart={game.startGame} onCancel={game.cancelGame} />
+          onStart={game.startGame} onCancel={game.cancelGame} onSettings={game.changeSettings} />
         <Queue queue={room.queue} isHost={isHost} onAdd={game.addVideo} onRemove={game.removeVideo} />
+        {room.settings.roulette && (
+          <Challenges room={room} isHost={isHost} onAdd={game.addChallenge} onRemove={game.removeChallenge} />
+        )}
       </main>
 
       <aside>
         <Cameras players={room.players} myId={myId} streams={streams} camera={camera}
-          inGame={room.game.phase !== 'waiting'} notice={notice}
+          inGame={room.game.phase !== 'waiting'} lives={room.game.lives} notice={notice}
           detector={{
-            counting: Boolean(alive && item && running),
+            counting: Boolean(alive && item && running && !spin),
             locked: alive,
             onDetecting: game.setDetecting,
             onFault: game.reportFault,

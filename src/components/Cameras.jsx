@@ -24,7 +24,7 @@ function statusOf(player, inGame) {
 }
 
 /** `notice` es el aviso a la vista; si es una falta, señala a quien la cometió. */
-export default function Cameras({ players, myId, streams, camera, inGame, notice, detector }) {
+export default function Cameras({ players, myId, streams, camera, inGame, lives, notice, detector }) {
   const ref = useRef(null)
   const caught = notice?.playerId ?? null
 
@@ -56,7 +56,7 @@ export default function Cameras({ players, myId, streams, camera, inGame, notice
                   <span title="Anfitrión"><Icon name="crown" /><span className="sr-only">, anfitrión</span></span>
                 )}
               </span>
-              {inGame && player.lives !== null && <Lives count={player.lives} />}
+              {inGame && player.lives !== null && <Lives count={player.lives} total={lives} />}
               <span className="player-status">{statusOf(player, inGame)}</span>
             </PopIn>
           )

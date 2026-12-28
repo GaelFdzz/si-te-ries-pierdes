@@ -22,10 +22,11 @@ Juego web para ver videos de YouTube en grupo, con cámaras. Quien se ríe, pier
 Se necesita Node.js para desarrollar; los jugadores no instalan nada.
 
 ```powershell
-npm create vite@latest si-te-ries -- --template react
+npm install
+npm run dev
 ```
 
-Dentro de la carpeta `si-te-ries`: `npm install`, `npm install peerjs @mediapipe/tasks-vision` y `npm run dev`. Para publicar, `npm run build` y subir la carpeta `dist`.
+`npm test` ejecuta las pruebas. Para publicar, `npm run build` y subir la carpeta `dist`. MediaPipe se instala en la fase 3.
 
 Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirve en la misma PC.
 
@@ -33,9 +34,9 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 
 ```
 src/
-  components/   Lobby, Player, Queue, PlayerList, Cameras
-  hooks/        useRoom, useYouTube, useLaughDetector
-  lib/          messages.js, sync.js
+  components/   Lobby, Room, Player, Queue, PlayerList, Face (después: Cameras)
+  hooks/        useRoom, useYouTube (después: useLaughDetector)
+  lib/          room.js, messages.js, sync.js, youtube.js, code.js
   App.jsx
 ```
 
@@ -56,28 +57,30 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 |---|---|---|
 | `join` | jugador → anfitrión | `name` |
 | `ready` | jugador → anfitrión | |
+| `ping` | jugador → anfitrión | |
 | `add_video` | jugador → anfitrión | `videoId` |
-| `state` | anfitrión → todos | `players`, `queue` |
-| `playback` | anfitrión → todos | `videoId`, `status`, `time` |
-| `video_error` | jugador → anfitrión | `videoId`, `code` |
+| `state` | anfitrión → todos | `players`, `queue`, `notice` |
+| `playback` | anfitrión → todos | `item` (`id`, `videoId`, `addedBy`), `status`, `time` |
+| `video_error` | jugador → anfitrión | `itemId`, `code` |
 | `laughed` | jugador → anfitrión | |
 
 ## Sincronización
 
 - El anfitrión envía `playback` al cambiar algo y cada 2 segundos.
-- Cada jugador salta al tiempo del anfitrión solo si la diferencia pasa de 1 segundo.
+- Cada jugador salta al tiempo del anfitrión solo si la diferencia pasa de 0.5 segundos, y espera 4 segundos entre saltos.
 - Los anuncios pueden desfasar a un jugador; al terminar, se corrige con el siguiente `playback`.
-- Si un video no permite insertarse (errores 101 o 150), se salta con un aviso.
+- Si un video no se puede ver (errores 100, 101 o 150), aunque sea para un solo jugador, se salta para todos con un aviso.
+- Tras 15 segundos sin señales, el anfitrión retira al jugador, o el jugador sale de la sala.
 
 ## Fases
 
 ### 1. Sala y videos
-- [ ] Crear sala y entrar con código
-- [ ] Lista de jugadores y botón **Estoy listo**
-- [ ] Cola de videos a partir de enlaces
-- [ ] Reproducción sincronizada
+- [x] Crear sala y entrar con código
+- [x] Lista de jugadores y botón **Estoy listo**
+- [x] Cola de videos a partir de enlaces
+- [x] Reproducción sincronizada
 
-**Listo cuando:** dos dispositivos en redes distintas ven el mismo video con menos de 1 segundo de diferencia.
+**Listo cuando:** dos dispositivos en redes distintas ven el mismo video con menos de 1 segundo de diferencia. (Falta esta prueba: solo se ha medido entre dos pestañas de la misma PC, con unos 0.4 segundos.)
 
 ### 2. Cámaras
 - [ ] Pedir permiso de cámara y micrófono

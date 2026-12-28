@@ -5,13 +5,14 @@ import { isHostMessage, isPlayerMessage } from '../lib/messages.js'
 import * as rooms from '../lib/room.js'
 import { BROADCAST_MS } from '../lib/sync.js'
 import { isUnplayable } from '../lib/youtube.js'
+import { createInbox } from './useCalls.js'
 
 const CONNECT_TIMEOUT_MS = 15000
 // Al cerrar una pestaña de golpe, WebRTC puede no avisar; el silencio lo delata.
 const SILENCE_MS = 15000
 const RECONNECT_MS = 3000
 
-const HOME = { phase: 'home', code: '', isHost: false, myId: null, error: null }
+const HOME = { phase: 'home', code: '', isHost: false, myId: null, peer: null, inbox: null, error: null }
 const OFFLINE = 'No se pudo conectar. Revisa tu internet e inténtalo de nuevo.'
 
 /**
@@ -44,6 +45,18 @@ export function useRoom() {
     window.addEventListener('pagehide', onHide)
     return () => window.removeEventListener('pagehide', onHide)
   }, [])
+
+  // Sin el servidor de señalización la sala sigue, pero nadie nuevo podría entrar
+  // ni recibir cámaras.
+  const keepSignaling = (mine) => {
+    const { peer } = mine
+    peer.on('disconnected', () => {
+      setTimeout(() => {
+        const inRoom = session.current === mine && mine.interval
+        if (inRoom && peer.disconnected && !peer.destroyed) peer.reconnect()
+      }, RECONNECT_MS)
+    })
+  }
 
   // ---- Anfitrión ----
 
@@ -113,6 +126,7 @@ export function useRoom() {
     close()
     const code = createCode()
     const peer = new Peer(peerIdFor(code))
+    const inbox = createInbox(peer)
     const mine = { peer, isHost: true, conns: new Map(), room: rooms.emptyRoom }
     const isActive = () => session.current === mine
     session.current = mine
@@ -129,15 +143,10 @@ export function useRoom() {
           if (Date.now() - conn.lastHeard > SILENCE_MS) conn.close() // dispara `drop`
         }
       }, BROADCAST_MS)
-      setView({ phase: 'room', code, isHost: true, myId: id, error: null })
+      setView({ phase: 'room', code, isHost: true, myId: id, peer, inbox, error: null })
     })
     peer.on('connection', (conn) => isActive() && acceptPlayer(conn))
-    // Sin el servidor de señalización la sala sigue, pero nadie nuevo podría entrar.
-    peer.on('disconnected', () => {
-      setTimeout(() => {
-        if (isActive() && mine.interval && peer.disconnected && !peer.destroyed) peer.reconnect()
-      }, RECONNECT_MS)
-    })
+    keepSignaling(mine)
     peer.on('error', (error) => {
       if (!isActive() || mine.interval) return
       if (error.type === 'unavailable-id') createRoom(name)
@@ -150,6 +159,7 @@ export function useRoom() {
   const joinRoom = (name, code) => {
     close()
     const peer = new Peer()
+    const inbox = createInbox(peer)
     const mine = { peer, isHost: false, conn: null, lastHeard: 0 }
     const isActive = () => session.current === mine
     session.current = mine
@@ -175,7 +185,7 @@ export function useRoom() {
         setRoom({ ...rooms.emptyRoom, ...message })
         if (mine.interval) return
         clearTimeout(mine.timeout)
-        setView({ phase: 'room', code, isHost: false, myId, error: null })
+        setView({ phase: 'room', code, isHost: false, myId, peer, inbox, error: null })
         mine.interval = setInterval(() => {
           if (Date.now() - mine.lastHeard > SILENCE_MS) {
             close('Se perdió la conexión con el anfitrión.')
@@ -184,6 +194,7 @@ export function useRoom() {
       })
       conn.on('close', () => isActive() && close('El anfitrión cerró la sala.'))
     })
+    keepSignaling(mine)
     peer.on('error', (error) => {
       if (!isActive() || mine.interval) return
       close(error.type === 'peer-unavailable' ? `No hay ninguna sala con el código ${code}.` : OFFLINE)

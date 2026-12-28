@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useCalls } from '../hooks/useCalls.js'
 import { useCamera } from '../hooks/useCamera.js'
 import Cameras from './Cameras.jsx'
 import { GuestPlayer, HostPlayer } from './Player.jsx'
@@ -45,6 +46,9 @@ function Notice({ notice }) {
 export default function Room({ game }) {
   const { room, item, isHost, myId, playback } = game
   const camera = useCamera()
+  const streams = useCalls({
+    peer: game.peer, inbox: game.inbox, myId, players: room.players, stream: camera.stream,
+  })
   const me = room.players.find((player) => player.id === myId)
   const waiting = room.players.filter((player) => !player.ready).length
 
@@ -99,7 +103,7 @@ export default function Room({ game }) {
       </main>
 
       <aside>
-        <Cameras players={room.players} myId={myId} streams={{}} camera={camera} />
+        <Cameras players={room.players} myId={myId} streams={streams} camera={camera} />
       </aside>
     </div>
   )

@@ -251,5 +251,88 @@ input {
   *, *::before, *::after { transition: none !important; }
 }
 
+/* Configuración: hereda el color de donde esté, claro u oscuro. */
+.settings { --on: var(--ink); --on-text: #fff; display: grid; gap: 1.25rem; }
+.room .settings { --on: var(--yellow); --on-text: var(--ink); }
+.lobby-form h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+.lobby-form .settings { margin-bottom: 0.75rem; }
+.choice { min-width: 0; border: 0; padding: 0; }
+.choice legend { margin-bottom: 0.4rem; padding: 0; font-weight: 600; }
+.choice > div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.choice label { position: relative; display: block; cursor: pointer; }
+.choice span {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.95rem;
+  border: 2px solid currentColor;
+  border-radius: 0.6rem;
+}
+.choice input:checked + span { background: var(--on); border-color: var(--on); color: var(--on-text); font-weight: 700; }
+.choice input:focus-visible + span, .switch input:focus-visible + i { outline: 3px solid var(--tongue); outline-offset: 3px; }
+.settings .switch { position: relative; display: flex; align-items: center; gap: 0.9rem; font-weight: 600; cursor: pointer; }
+.switch small { display: block; font-size: 0.95rem; font-weight: 400; }
+.switch i {
+  flex: none;
+  width: 3.4rem;
+  height: 2rem;
+  padding: 0.25rem;
+  border: 2px solid currentColor;
+  border-radius: 99px;
+}
+.switch i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.2s;
+}
+.switch input:checked + i { background: var(--on); border-color: var(--on); color: var(--on-text); }
+.switch input:checked + i::before { transform: translateX(1.4rem); }
+
+.rules { margin-bottom: 2rem; }
+.rules > p { display: inline-block; margin-right: 0.75rem; color: var(--lilac); }
+.rules .settings { max-width: 34rem; margin-top: 0.75rem; }
+
+.challenges { margin-top: 2rem; }
+.challenges .empty { margin: 0.5rem 0; }
+.challenges li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; overflow-wrap: anywhere; }
+.challenges small { font-size: 0.95rem; color: var(--lilac); }
+
+/* La ruleta ocupa el lugar del video, que espera en pausa. */
+.stage-held .screen { position: absolute; inset: 0; visibility: hidden; }
+.roulette {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--plum);
+}
+.roulette-wheel { width: 100%; max-height: calc(100dvh - 15rem); }
+.roulette-wheel .hub, .roulette-wheel .hub .face { overflow: visible; }
+.roulette-wheel text { font-size: 6.6px; font-weight: 700; fill: var(--ink); }
+.roulette-wheel .wheel path { stroke: var(--plum); stroke-width: 1.5; }
+.slice-yellow { fill: var(--yellow); }
+.slice-lilac { fill: var(--lilac); }
+.slice-tongue { fill: #ff8fa3; }
+.roulette-wheel .face-skin { stroke: var(--plum); stroke-width: 6; }
+.pointer { fill: #fff; stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+.roulette .face { width: 100%; height: 100%; }
+.roulette h2 { overflow-wrap: anywhere; }
+.roulette .challenge { font-size: clamp(1.4rem, 2.4vw, 2.1rem); font-weight: 800; line-height: 1.15; color: var(--yellow); overflow-wrap: anywhere; }
+.roulette-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 1.25rem; }
+
+@media (max-width: 760px) {
+  .rules, .challenges { margin-inline: 1rem; }
+  .challenges { order: 2; margin-top: 0; margin-bottom: 2rem; }
+  .roulette { grid-template-columns: 1fr; gap: 1rem; padding: 1rem; }
+  .roulette-wheel { max-height: 19rem; }
+}
+
 /* Solo para lectores de pantalla. */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

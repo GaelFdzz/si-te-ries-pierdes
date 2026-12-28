@@ -37,11 +37,16 @@ export default function Cameras({ players, myId, streams, camera }) {
         })}
       </ul>
       <div className="camera-controls">
-        {!camera.stream && (
+        {camera.stream ? (
+          <button className="button" onClick={camera.toggleMute}>
+            {camera.muted ? 'Activar micrófono' : 'Silenciar micrófono'}
+          </button>
+        ) : (
           <button className="button" onClick={camera.turnOn} disabled={camera.asking}>
             {camera.asking ? 'Esperando tu permiso…' : 'Activar cámara y micrófono'}
           </button>
         )}
+        {camera.stream && camera.muted && <p>Nadie te oye.</p>}
         <p className="form-message" role="status">{camera.problem}</p>
       </div>
     </section>

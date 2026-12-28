@@ -22,6 +22,7 @@ export function useCamera() {
   const [stream, setStream] = useState(null)
   const [asking, setAsking] = useState(false)
   const [problem, setProblem] = useState(null)
+  const [muted, setMuted] = useState(false)
   const mounted = useRef(false)
   const active = useRef(null)
 
@@ -33,6 +34,13 @@ export function useCamera() {
       active.current = null
     }
   }, [])
+
+  // Con la pista desactivada se envía silencio, sin cortar las llamadas.
+  useEffect(() => {
+    for (const track of stream?.getAudioTracks() ?? []) track.enabled = !muted
+  }, [stream, muted])
+
+  const toggleMute = useCallback(() => setMuted((value) => !value), [])
 
   const turnOn = useCallback(async () => {
     if (!navigator.mediaDevices?.getUserMedia) return setProblem(INSECURE)
@@ -59,5 +67,5 @@ export function useCamera() {
     }
   }, [])
 
-  return { stream, asking, problem, turnOn }
+  return { stream, asking, problem, muted, turnOn, toggleMute }
 }

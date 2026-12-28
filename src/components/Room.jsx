@@ -9,6 +9,7 @@ import Devices from './Devices.jsx'
 import Dialog from './Dialog.jsx'
 import Game from './Game.jsx'
 import Icon from './Icon.jsx'
+import LegalLinks from './LegalLinks.jsx'
 import Me from './Me.jsx'
 import { GuestPlayer, HostPlayer } from './Player.jsx'
 import Queue from './Queue.jsx'
@@ -181,6 +182,7 @@ export default function Room({ game }) {
           }} />
         )}
         <Tabs tabs={lists} />
+        <LegalLinks />
       </aside>
 
       <p className="sr-only" role="status">{notice?.text}</p>

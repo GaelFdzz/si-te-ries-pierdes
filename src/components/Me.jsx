@@ -1,5 +1,6 @@
 import Detector from './Detector.jsx'
 import Icon from './Icon.jsx'
+import { PrivacyLink } from './LegalLinks.jsx'
 
 /** Lo que cada quien hace para poder jugar y, ya listo, sus propios controles. */
 export default function Me({ me, camera, detector }) {
@@ -31,6 +32,9 @@ export default function Me({ me, camera, detector }) {
             <Icon name="camera" />
             {camera.asking ? 'Esperando tu permiso…' : 'Activar cámara y micrófono'}
           </button>
+          <p className="empty">
+            Solo te ven y oyen en esta sala, y el juego no graba nada. <PrivacyLink />
+          </p>
           <p className="empty">Sin cámara puedes mirar, pero no jugar.</p>
         </>
       )}

@@ -3,6 +3,7 @@ import { CODE_LENGTH, normalizeCode } from '../lib/code.js'
 import { cleanName, NAME_MAX } from '../lib/text.js'
 import { DEFAULT_SETTINGS } from '../lib/settings.js'
 import Icon from './Icon.jsx'
+import { Acceptance } from './LegalLinks.jsx'
 import LobbyFace from './LobbyFace.jsx'
 import Settings from './Settings.jsx'
 
@@ -76,6 +77,7 @@ export default function Lobby({ connecting, error, onCreate, onJoin }) {
             Volver
           </button>
           <p className="form-message" role="status">{connecting ? 'Conectando…' : message}</p>
+          <Acceptance />
         </form>
       ) : (
         <form className="lobby-form" onSubmit={join} noValidate>
@@ -99,6 +101,7 @@ export default function Lobby({ connecting, error, onCreate, onJoin }) {
             <Icon name="settings" />Crear una sala nueva
           </button>
           <p className="form-message" role="status">{connecting ? 'Conectando…' : message}</p>
+          <Acceptance />
         </form>
       )}
     </main>

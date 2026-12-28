@@ -37,10 +37,11 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 ```
 src/
   components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face, LobbyFace, Icon, PopIn,
-                Settings, Challenges, Roulette, Me, Tabs, Dialog
+                Settings, Challenges, Roulette, Me, Tabs, Dialog,
+                Devices
   hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
   lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js, motion.js,
-                settings.js, roulette.js, text.js
+                settings.js, roulette.js, text.js, devices.js
   App.jsx
 ```
 
@@ -95,6 +96,7 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 - [x] Pedir permiso de cámara y micrófono
 - [x] Mostrar las cámaras de todos (conexión directa entre cada par)
 - [x] Silenciar micrófono
+- [x] Elegir y probar cámara y micrófono en **Configurar**; se recuerdan en ese navegador
 
 **Listo cuando:** 4 personas se ven y se oyen sin cortes. (Falta esta prueba con cámaras reales: solo se ha probado con 4 pestañas y cámaras simuladas.)
 
@@ -122,6 +124,7 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 - Cada risa quita una, con 5 segundos de protección después.
 - Salir de cámara 3 segundos también quita una vida.
 - Las faltas solo cuentan mientras suena un video.
+- Quien sigue con vidas no puede cambiar de cámara a media partida, porque tendría que calibrar de nuevo. El micrófono sí.
 - Juega quien pulsó **Estoy listo** y calibró su cara; hacen falta 2. Los demás miran.
 - Quien se va de la sala pierde.
 - Gana el último con vidas.

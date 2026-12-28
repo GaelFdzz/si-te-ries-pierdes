@@ -38,10 +38,11 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 src/
   components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face, LobbyFace, Icon, PopIn,
                 Settings, Challenges, Roulette, Me, Tabs, Dialog,
-                Devices
-  hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
+                Devices, Controls
+  hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector,
+                useVolume, useCinema
   lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js, motion.js,
-                settings.js, roulette.js, text.js, devices.js
+                settings.js, roulette.js, text.js, devices.js, time.js
   App.jsx
 ```
 
@@ -55,6 +56,8 @@ La conexión (PeerJS), el reproductor y la detección van en hooks; los componen
 4. El anfitrión empieza la partida, que pone el primer video de la cola. También controla pausar y pasar al siguiente.
 
 En la sala, la pantalla va arriba y las caras justo debajo. A su derecha, el anfitrión tiene el botón **Siguiente**; en celular va debajo. Entre ambas, una sola barra dice qué pasa, quién falta y qué sigue. Al lado quedan los pasos y controles de cada quien, y las pestañas de videos y retos. En PC todo cabe sin desplazarse.
+
+Los controles del video son propios y van debajo, sin la barra de YouTube. Pausar y adelantar son del anfitrión; el volumen y la pantalla completa, de cada quien. La pantalla completa incluye las caras. YouTube no permite ocultar el título que muestra al iniciar, pausar o terminar, ni poner nada encima de su reproductor.
 
 El anfitrión es la única fuente de verdad: los demás le piden cambios y él avisa a todos.
 

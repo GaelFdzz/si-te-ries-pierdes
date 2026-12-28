@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFace, startCalibration, step } from './laugh.js'
+import { readFace, rearm, startCalibration, step } from './laugh.js'
 
 const SERIOUS = { smile: 0.05, jaw: 0.02 }
 const LAUGH = { smile: 0.8, jaw: 0.4 }
@@ -42,6 +42,11 @@ describe('risa', () => {
   it('protege 5 segundos y luego vuelve a contar', () => {
     expect(run(ready(), 6900, LAUGH).events).toEqual(['laugh'])
     expect(run(ready(), 7100, LAUGH).events).toEqual(['laugh', 'laugh'])
+  })
+  it('al empezar a contar, lo anterior no protege', () => {
+    const { state } = run(ready(), 1000, LAUGH)
+    expect(run(state, 1000, LAUGH).events).toEqual([])
+    expect(run(rearm(state), 1000, LAUGH).events).toEqual(['laugh'])
   })
   it('ignora hablar, bostezar y sonrisas de un momento', () => {
     const talking = (t) => ({ smile: 0.15, jaw: t % 400 < 200 ? 0.6 : 0.1 })

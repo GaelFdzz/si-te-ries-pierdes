@@ -31,6 +31,10 @@ export const startCalibration = (now) => ({
   retry: false, // la calibración anterior salió con sonrisa
 })
 
+/** Olvida lo acumulado, para que lo ocurrido antes no cuente ni proteja. */
+export const rearm = (state) =>
+  state?.phase === 'watching' ? { ...state, laughing: 0, missing: 0, protection: 0 } : state
+
 /** Qué tan cerca está de contar como risa; desde 1 cuenta. */
 export function laughLevel(face, base) {
   const smile = Math.max(0, face.smile - base.smile)

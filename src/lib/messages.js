@@ -13,13 +13,15 @@ const FROM_PLAYER = {
   join: (m) => isText(m.name) && cleanName(m.name) !== '',
   ready: () => true,
   ping: () => true,
+  detector: (m) => typeof m.on === 'boolean',
+  laughed: (m) => ['laugh', 'away'].includes(m.reason),
   add_video: (m) => isVideoId(m.videoId),
   video_error: (m) => isText(m.itemId) && Number.isInteger(m.code),
 }
 
 // Mensajes que acepta un jugador.
 const FROM_HOST = {
-  state: (m) => Array.isArray(m.players) && Array.isArray(m.queue),
+  state: (m) => Array.isArray(m.players) && Array.isArray(m.queue) && isText(m.game?.phase),
   playback: (m) =>
     m.item === null ||
     (isText(m.item?.id) &&

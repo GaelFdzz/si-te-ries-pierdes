@@ -1,16 +1,26 @@
 // Estado de la sala. Solo el anfitrión lo cambia; estas funciones no modifican el original.
 import { cleanName } from './messages.js'
 
-export const emptyRoom = { players: [], queue: [], current: null, status: 'paused', notice: null }
+export const emptyRoom = {
+  players: [],
+  queue: [],
+  current: null,
+  status: 'paused',
+  notice: null,
+  game: { phase: 'waiting', winner: null }, // waiting, playing, over
+}
 
-export const say = (room, text) => ({
+/** Aviso para todos. `playerId` señala a quien cometió una falta. */
+export const say = (room, text, playerId = null) => ({
   ...room,
-  notice: { id: (room.notice?.id ?? 0) + 1, text },
+  notice: { id: (room.notice?.id ?? 0) + 1, text, playerId },
 })
 
 export function addPlayer(room, { id, name, isHost = false }) {
   if (room.players.some((player) => player.id === id)) return room
-  const player = { id, name: cleanName(name), ready: isHost, isHost }
+  const player = {
+    id, name: cleanName(name), ready: isHost, isHost, detecting: false, lives: null, faultAt: null,
+  }
   return { ...room, players: [...room.players, player] }
 }
 

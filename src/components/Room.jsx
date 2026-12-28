@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useCalls } from '../hooks/useCalls.js'
 import { useCamera } from '../hooks/useCamera.js'
 import Cameras from './Cameras.jsx'
+import Game from './Game.jsx'
 import { GuestPlayer, HostPlayer } from './Player.jsx'
 import Queue from './Queue.jsx'
 
@@ -29,7 +30,8 @@ function Invite({ code }) {
   )
 }
 
-function Notice({ notice }) {
+/** El último aviso, mientras debe estar a la vista. */
+function useNotice(notice) {
   // Quien entra tarde no ve avisos de antes de llegar.
   const [hidden, setHidden] = useState(notice?.id ?? null)
 
@@ -39,8 +41,7 @@ function Notice({ notice }) {
     return () => clearTimeout(timer)
   }, [notice?.id])
 
-  const text = notice && notice.id !== hidden ? String(notice.text) : ''
-  return <p className="notice" role="status">{text}</p>
+  return notice && notice.id !== hidden ? notice : null
 }
 
 export default function Room({ game }) {
@@ -50,6 +51,10 @@ export default function Room({ game }) {
     peer: game.peer, inbox: game.inbox, myId, players: room.players, stream: camera.stream,
   })
   const me = room.players.find((player) => player.id === myId)
+  const notice = useNotice(room.notice)
+  const caught = notice?.playerId ?? null
+  const alive = room.game.phase === 'playing' && me?.lives > 0
+  const running = (isHost ? room.status : playback?.status) === 'playing'
   const waiting = room.players.filter((player) => !player.ready).length
 
   return (
@@ -98,12 +103,21 @@ export default function Room({ game }) {
             </p>
           </div>
         )}
-        <Notice notice={room.notice} />
+        <p className={`notice ${caught ? 'notice-fault' : ''}`} role="status">{notice?.text}</p>
+        <Game room={room} item={item} isHost={isHost}
+          onStart={game.startGame} onCancel={game.cancelGame} />
         <Queue queue={room.queue} isHost={isHost} onAdd={game.addVideo} onRemove={game.removeVideo} />
       </main>
 
       <aside>
-        <Cameras players={room.players} myId={myId} streams={streams} camera={camera} />
+        <Cameras players={room.players} myId={myId} streams={streams} camera={camera}
+          inGame={room.game.phase !== 'waiting'} caught={caught}
+          detector={{
+            counting: Boolean(alive && item && running),
+            locked: alive,
+            onDetecting: game.setDetecting,
+            onFault: game.reportFault,
+          }} />
       </aside>
     </div>
   )

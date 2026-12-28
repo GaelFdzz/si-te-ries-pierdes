@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLaughDetector } from '../hooks/useLaughDetector.js'
 import { AWAY_MS, CALIBRATION_MS } from '../lib/laugh.js'
 
@@ -22,17 +22,27 @@ function messageFor({ status, state }, last) {
 }
 
 /** Va aparte para que sus cambios, 10 por segundo, no redibujen toda la sala. */
-export default function Detector({ stream }) {
+export default function Detector({ stream, counting, locked, onDetecting, onFault }) {
   const [last, setLast] = useState(null)
-  const detector = useLaughDetector(stream, setLast)
+  const detector = useLaughDetector(stream, counting, (event) => {
+    setLast(event)
+    if (counting) onFault(event)
+  })
   const { status, state, calibrate } = detector
   const watching = state?.phase === 'watching'
+
+  useEffect(() => {
+    if (!watching) return
+    onDetecting(true)
+    return () => onDetecting(false)
+  }, [watching, onDetecting])
+
   const level = watching ? Math.min(1, Math.max(0, state.level)) : 0
 
   return (
     <div className="detector">
       <button className="button" onClick={calibrate}
-        disabled={status === 'loading' || state?.phase === 'calibrating'}>
+        disabled={locked || status === 'loading' || state?.phase === 'calibrating'}>
         {watching ? 'Calibrar de nuevo' : 'Calibrar cara seria'}
       </button>
       <p role="status">{messageFor(detector, last)}</p>

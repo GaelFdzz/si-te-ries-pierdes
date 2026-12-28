@@ -43,6 +43,19 @@ const SHAPES = {
   ),
   mic: MIC,
   crown: solid('M3.5 8 8 11.5 12 5.2l4 6.3L20.5 8l-1.7 10.3H5.2Z', 2.4),
+  settings: (
+    <>
+      {line('M3.5 7.5h17M3.5 16.5h17', 2.8)}
+      <circle cx="8.5" cy="7.5" r="3.7" stroke="none" />
+      <circle cx="15.5" cy="16.5" r="3.7" stroke="none" />
+    </>
+  ),
+  wheel: (
+    <>
+      {solid('M12.0 12.5L6.3 9.2A6.6 6.6 0 0 1 17.7 9.2ZM13.3 14.8L19.0 11.5A6.6 6.6 0 0 1 13.3 21.4ZM10.7 14.8L10.7 21.4A6.6 6.6 0 0 1 5.0 11.4Z', 1.2)}
+      {solid('M9.4 1.6h5.2L12 5.4Z', 1.4)}
+    </>
+  ),
   // Una cara seria encuadrada.
   calibrate: (
     <>

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useCalls } from '../hooks/useCalls.js'
 import { useCamera } from '../hooks/useCamera.js'
+import { useCinema } from '../hooks/useCinema.js'
 import Cameras from './Cameras.jsx'
 import Challenges from './Challenges.jsx'
+import Controls from './Controls.jsx'
 import Devices from './Devices.jsx'
 import Dialog from './Dialog.jsx'
 import Game from './Game.jsx'
@@ -83,6 +85,8 @@ export default function Room({ game }) {
   const streams = useCalls({
     peer: game.peer, inbox: game.inbox, myId, players: room.players, stream: camera.stream,
   })
+  const [player, setPlayer] = useState(null)
+  const cinema = useCinema()
   const [dialog, setDialog] = useState(null) // 'settings' o 'leave'
   const me = room.players.find((player) => player.id === myId)
   const notice = useNotice(room.notice)
@@ -122,7 +126,7 @@ export default function Room({ game }) {
   }
 
   return (
-    <div className="room">
+    <div ref={cinema.ref} className={`room ${cinema.on ? 'cinema' : ''}`}>
       <header>
         <div className="invite">
           <span>Sala <strong>{game.code}</strong></span>
@@ -142,9 +146,9 @@ export default function Room({ game }) {
           <div className={`stage ${spin ? 'stage-held' : ''}`}>
             {isHost && (
               <HostPlayer item={item} held={Boolean(spin)} onStatus={game.setStatus} onEnded={game.next}
-                onError={game.reportError} setClock={game.setClock} />
+                onError={game.reportError} setClock={game.setClock} onPlayer={setPlayer} />
             )}
-            {!isHost && ready && <GuestPlayer playback={playback} onError={game.reportError} />}
+            {!isHost && ready && <GuestPlayer playback={playback} onError={game.reportError} onPlayer={setPlayer} />}
             {spin && (
               <Roulette key={spin.id} spin={spin} myId={myId} isHost={isHost}
                 onSpin={game.spin} onFinish={game.finishSpin} />
@@ -160,6 +164,7 @@ export default function Room({ game }) {
             </button>
           )}
         </div>
+        <Controls player={player} itemId={item?.id} isHost={isHost} held={Boolean(spin)} cinema={cinema} />
         <Game room={room} item={item} myId={myId} isHost={isHost} notice={notice}
           onStart={game.startGame} onCancel={game.cancelGame} onNext={game.next} />
         <Cameras players={room.players} myId={myId} streams={streams} ownStream={camera.stream}

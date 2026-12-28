@@ -9,7 +9,13 @@ const PAUSED = 2
 const BUFFERING = 3
 const CUED = 5
 
-function Frame({ youtube, children }) {
+function Frame({ youtube, onPlayer, children }) {
+  const { player } = youtube
+  useEffect(() => {
+    onPlayer(player)
+    return () => onPlayer(null)
+  }, [player, onPlayer])
+
   return (
     <>
       <div className="screen" ref={youtube.mountRef} />
@@ -27,14 +33,13 @@ function Frame({ youtube, children }) {
  * El reproductor del anfitrión manda: lo que pase aquí se avisa a todos.
  * Con `held` se queda en pausa, mientras alguien cumple un reto.
  */
-export function HostPlayer({ item, held, onStatus, onEnded, onError, setClock }) {
+export function HostPlayer({ item, held, onStatus, onEnded, onError, setClock, onPlayer }) {
   const loaded = useRef(null)
   const started = useRef(false)
   const nudged = useRef(false)
   const wasHeld = useRef(false)
 
   const youtube = useYouTube({
-    controls: true,
     onState: (state) => {
       if (state === PLAYING) {
         started.current = true
@@ -82,17 +87,16 @@ export function HostPlayer({ item, held, onStatus, onEnded, onError, setClock })
     return () => setClock(null)
   }, [player, setClock])
 
-  return <Frame youtube={youtube} />
+  return <Frame youtube={youtube} onPlayer={onPlayer} />
 }
 
 /** El reproductor de un jugador sigue al anfitrión. */
-export function GuestPlayer({ playback, onError }) {
+export function GuestPlayer({ playback, onError, onPlayer }) {
   const loaded = useRef(null)
   const lastSeekAt = useRef(0)
   const [blocked, setBlocked] = useState(false)
 
   const youtube = useYouTube({
-    controls: false,
     onState: (state) => state === PLAYING && setBlocked(false),
     onError: (code) => loaded.current && onError(loaded.current, code),
     onBlocked: () => setBlocked(true),
@@ -135,7 +139,7 @@ export function GuestPlayer({ playback, onError }) {
   }, [player, playback])
 
   return (
-    <Frame youtube={youtube}>
+    <Frame youtube={youtube} onPlayer={onPlayer}>
       {blocked && (
         <div className="hint" role="alert">
           <p>Tu navegador detuvo el video.</p>

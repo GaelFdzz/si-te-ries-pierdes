@@ -19,7 +19,7 @@ function loadApi() {
 }
 
 /** Crea un reproductor dentro de `mountRef`. `player` es null hasta que está listo. */
-export function useYouTube({ controls, onState, onError, onBlocked }) {
+export function useYouTube({ onState, onError, onBlocked }) {
   const mountRef = useRef(null)
   const handlers = useRef({})
   const [player, setPlayer] = useState(null)
@@ -44,8 +44,10 @@ export function useYouTube({ controls, onState, onError, onBlocked }) {
           width: '100%',
           height: '100%',
           playerVars: {
-            controls: controls ? 1 : 0,
-            disablekb: controls ? 0 : 1,
+            // La barra es propia: Controls.jsx.
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
             playsinline: 1,
             rel: 0,
             origin: window.location.origin,
@@ -67,7 +69,7 @@ export function useYouTube({ controls, onState, onError, onBlocked }) {
       mount.replaceChildren()
       setPlayer(null)
     }
-  }, [controls])
+  }, [])
 
   return { mountRef, player, failed }
 }

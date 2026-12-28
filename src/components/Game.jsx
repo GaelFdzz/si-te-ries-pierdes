@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { canPlay, isAlive, LIVES, MIN_PLAYERS } from '../lib/game.js'
+import { canPlay, isAlive, MIN_PLAYERS } from '../lib/game.js'
 import { gsap, isCalm, useGSAP } from '../lib/motion.js'
 import Face from './Face.jsx'
 import Icon from './Icon.jsx'
+import Settings, { summaryOf } from './Settings.jsx'
 
-export function Lives({ count }) {
+export function Lives({ count, total }) {
   const ref = useRef(null)
   const before = useRef(count)
 
@@ -21,8 +22,8 @@ export function Lives({ count }) {
   }, [count])
 
   return (
-    <span ref={ref} className="lives" role="img" aria-label={`${count} de ${LIVES} vidas`}>
-      {Array.from({ length: LIVES }, (_, i) => (
+    <span ref={ref} className="lives" role="img" aria-label={`${count} de ${total} vidas`}>
+      {Array.from({ length: total }, (_, i) => (
         <span key={i} className={i < count ? '' : 'life-lost'}><Face mood={i < count ? 'serious' : 'laughing'} /></span>
       ))}
     </span>
@@ -53,10 +54,26 @@ function Result({ winner, children }) {
   )
 }
 
+function Rules({ settings, isHost, onChange }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="rules">
+      <p>{summaryOf(settings)}</p>
+      {isHost && (
+        <button className="link-button" onClick={() => setOpen(!open)} aria-expanded={open}>
+          <Icon name="settings" />{open ? 'Ocultar configuración' : 'Cambiar configuración'}
+        </button>
+      )}
+      {isHost && open && <Settings settings={settings} onChange={onChange} />}
+    </div>
+  )
+}
+
 /** Estado de la partida para todos; solo el anfitrión la empieza o la termina. */
-export default function Game({ room, item, isHost, onStart, onCancel }) {
+export default function Game({ room, item, isHost, onStart, onCancel, onSettings }) {
   const { phase, winner } = room.game
   const able = room.players.filter(canPlay).length
+  const rules = <Rules settings={room.settings} isHost={isHost} onChange={onSettings} />
   const start = (
     <button className={`button ${phase === 'over' ? 'button-main' : ''}`}
       onClick={onStart} disabled={able < MIN_PLAYERS}>
@@ -80,18 +97,26 @@ export default function Game({ room, item, isHost, onStart, onCancel }) {
       </div>
     )
   }
+  // El ganador se anuncia cuando ya no quedan retos por cumplir.
+  if (phase === 'over' && room.spins.length > 0) return null
   if (phase === 'over') {
     return (
-      <Result winner={winner}>
-        {isHost && start}
-        {isHost && missing}
-      </Result>
+      <>
+        <Result winner={winner}>
+          {isHost && start}
+          {isHost && missing}
+        </Result>
+        {rules}
+      </>
     )
   }
   return (
-    <div className="game">
-      {isHost && start}
-      {isHost ? missing : <p>El anfitrión empieza la partida cuando todos estén listos.</p>}
-    </div>
+    <>
+      <div className="game">
+        {isHost && start}
+        {isHost ? missing : <p>El anfitrión empieza la partida cuando todos estén listos.</p>}
+      </div>
+      {rules}
+    </>
   )
 }

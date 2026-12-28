@@ -224,7 +224,7 @@ input {
   .room { grid-template: auto / 1fr; align-content: start; }
   /* En el celular las cámaras van junto al video, antes de la cola. */
   .room main { display: contents; }
-  .stage { width: calc(100% - 2rem); }
+  .stage { width: calc(100% - 2rem); min-width: 0; }
   .controls, .notice, .game, .queue, .room aside { margin-inline: 1rem; padding: 0; }
   .result { padding: 1rem; }
   .room aside { margin-bottom: 1.5rem; }

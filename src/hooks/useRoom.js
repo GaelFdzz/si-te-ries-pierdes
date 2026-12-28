@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Peer } from 'peerjs'
 import { createCode, peerIdFor } from '../lib/code.js'
+import * as games from '../lib/game.js'
 import { isHostMessage, isPlayerMessage } from '../lib/messages.js'
 import * as rooms from '../lib/room.js'
 import { BROADCAST_MS } from '../lib/sync.js'
@@ -65,8 +66,8 @@ export function useRoom() {
   }, [])
 
   const stateMessage = () => {
-    const { players, queue, notice } = session.current.room
-    return { type: 'state', players, queue, notice }
+    const { players, queue, notice, game } = session.current.room
+    return { type: 'state', players, queue, notice, game }
   }
 
   const playbackMessage = () => {
@@ -90,12 +91,24 @@ export function useRoom() {
     }
   }, [broadcast])
 
+  // Cambios que pide un jugador, incluido el propio anfitrión.
+  const applyRequest = useCallback((id, message) => {
+    const { type } = message
+    if (type === 'ready') change((r) => rooms.setReady(r, id))
+    if (type === 'detector') change((r) => games.setDetecting(r, id, message.on))
+    if (type === 'laughed') change((r) => games.fault(r, id, message.reason, Date.now()))
+    if (type === 'add_video') {
+      change((r) =>
+        rooms.addVideo(r, { id: crypto.randomUUID(), videoId: message.videoId, playerId: id }))
+    }
+  }, [change])
+
   const acceptPlayer = (conn) => {
     const id = conn.peer
     const drop = () => {
       if (session.current?.conns.get(id) !== conn) return
       session.current.conns.delete(id)
-      change((r) => rooms.removePlayer(r, id))
+      change((r) => games.leaveGame(r, id))
     }
     conn.on('data', (message) => {
       const current = session.current
@@ -108,11 +121,7 @@ export function useRoom() {
         return
       }
       if (current.conns.get(id) !== conn) return
-      if (message.type === 'ready') change((r) => rooms.setReady(r, id))
-      if (message.type === 'add_video') {
-        change((r) =>
-          rooms.addVideo(r, { id: crypto.randomUUID(), videoId: message.videoId, playerId: id }))
-      }
+      applyRequest(id, message)
       if (message.type === 'video_error' && isUnplayable(message.code)) {
         const name = current.room.players.find((p) => p.id === id)?.name
         change((r) => rooms.skipFailed(r, message.itemId, name))
@@ -203,23 +212,19 @@ export function useRoom() {
 
   // ---- Acciones de la sala ----
 
-  const request = (message) => {
-    const conn = session.current?.conn
-    if (conn?.open) conn.send(message)
-  }
+  const request = useCallback((message) => {
+    const current = session.current
+    if (current?.isHost) applyRequest(current.peer.id, message)
+    else if (current?.conn?.open) current.conn.send(message)
+  }, [applyRequest])
 
-  const addVideo = (videoId) => {
-    if (!view.isHost) return request({ type: 'add_video', videoId })
-    change((r) => rooms.addVideo(r, { id: crypto.randomUUID(), videoId, playerId: view.myId }))
-  }
+  const setDetecting = useCallback((on) => request({ type: 'detector', on }), [request])
+  const reportFault = useCallback((reason) => request({ type: 'laughed', reason }), [request])
 
   const reportError = useCallback((itemId, code) => {
     if (session.current?.isHost) change((r) => rooms.skipFailed(r, itemId))
-    else {
-      const conn = session.current?.conn
-      if (conn?.open) conn.send({ type: 'video_error', itemId, code })
-    }
-  }, [change])
+    else request({ type: 'video_error', itemId, code })
+  }, [change, request])
 
   const setStatus = useCallback(
     (status) => change((r) => (r.status === status ? r : { ...r, status })),
@@ -237,11 +242,15 @@ export function useRoom() {
     joinRoom,
     leave: () => close(),
     ready: () => request({ type: 'ready' }),
-    addVideo,
+    addVideo: (videoId) => request({ type: 'add_video', videoId }),
     removeVideo: (id) => change((r) => rooms.removeVideo(r, id)),
     next,
     setStatus,
     setClock,
     reportError,
+    setDetecting,
+    reportFault,
+    startGame: () => change(games.startGame),
+    cancelGame: () => change(games.cancelGame),
   }
 }

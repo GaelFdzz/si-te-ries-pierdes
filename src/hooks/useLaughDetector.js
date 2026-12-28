@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { readFace, startCalibration, step } from '../lib/laugh.js'
+import { readFace, rearm, startCalibration, step } from '../lib/laugh.js'
 
 const INTERVAL_MS = 100
 const MODEL =
@@ -31,9 +31,9 @@ function loadLandmarker() {
 
 /**
  * Vigila la cara en `stream`, sin que el video salga del dispositivo.
- * `onEvent` recibe 'laugh' o 'away'.
+ * `onEvent` recibe 'laugh' o 'away'. `counting` indica que las faltas cuentan.
  */
-export function useLaughDetector(stream, onEvent) {
+export function useLaughDetector(stream, counting, onEvent) {
   const [status, setStatus] = useState('off') // off, loading, on, failed
   const [state, setState] = useState(null)
   const latest = useRef(null)
@@ -42,6 +42,10 @@ export function useLaughDetector(stream, onEvent) {
   useEffect(() => {
     handler.current = onEvent
   })
+
+  useEffect(() => {
+    if (counting) latest.current = rearm(latest.current)
+  }, [counting])
 
   useEffect(() => {
     if (status !== 'on') return

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useCamera } from '../hooks/useCamera.js'
+import Cameras from './Cameras.jsx'
 import { GuestPlayer, HostPlayer } from './Player.jsx'
-import PlayerList from './PlayerList.jsx'
 import Queue from './Queue.jsx'
 
 const NOTICE_MS = 6000
@@ -43,6 +44,7 @@ function Notice({ notice }) {
 
 export default function Room({ game }) {
   const { room, item, isHost, myId, playback } = game
+  const camera = useCamera()
   const me = room.players.find((player) => player.id === myId)
   const waiting = room.players.filter((player) => !player.ready).length
 
@@ -97,7 +99,7 @@ export default function Room({ game }) {
       </main>
 
       <aside>
-        <PlayerList players={room.players} myId={myId} />
+        <Cameras players={room.players} myId={myId} streams={{}} camera={camera} />
       </aside>
     </div>
   )

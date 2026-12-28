@@ -34,9 +34,9 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 
 ```
 src/
-  components/   Lobby, Room, Player, Queue, Cameras, Detector, Face
+  components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face
   hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
-  lib/          room.js, messages.js, sync.js, laugh.js, youtube.js, code.js
+  lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js
   App.jsx
 ```
 
@@ -59,10 +59,11 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 | `ready` | jugador → anfitrión | |
 | `ping` | jugador → anfitrión | |
 | `add_video` | jugador → anfitrión | `videoId` |
-| `state` | anfitrión → todos | `players`, `queue`, `notice` |
+| `state` | anfitrión → todos | `players`, `queue`, `notice`, `game` |
 | `playback` | anfitrión → todos | `item` (`id`, `videoId`, `addedBy`), `status`, `time` |
 | `video_error` | jugador → anfitrión | `itemId`, `code` |
-| `laughed` | jugador → anfitrión | |
+| `detector` | jugador → anfitrión | `on` |
+| `laughed` | jugador → anfitrión | `reason` (`laugh` o `away`) |
 
 ## Sincronización
 
@@ -95,17 +96,21 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 - [x] Contar risa solo si se mantiene cerca de 1 segundo
 - [x] Avisar si la cara sale de cámara; penalizar a los 3 segundos
 
-**Listo cuando:** detecta risas reales y no marca a alguien que solo está hablando. Los umbrales se ajustan probando, en `src/lib/laugh.js`. (Falta probarlo con personas reales. Las risas aún no se avisan a los demás: eso va en la fase 4.)
+**Listo cuando:** detecta risas reales y no marca a alguien que solo está hablando. Los umbrales se ajustan probando, en `src/lib/laugh.js`. (Falta probarlo con personas reales.)
 
 ### 4. Juego
-- [ ] Vidas, eliminación y ganador
-- [ ] Aviso de quién se rió
-- [ ] Nueva partida
+- [x] Vidas, eliminación y ganador
+- [x] Aviso de quién se rió
+- [x] Nueva partida
 
 ## Reglas (propuesta, se pueden cambiar)
 
 - Cada jugador tiene 3 vidas.
 - Cada risa quita una, con 5 segundos de protección después.
+- Salir de cámara 3 segundos también quita una vida.
+- Las faltas solo cuentan mientras suena un video.
+- Juega quien pulsó **Estoy listo** y calibró su cara; hacen falta 2. Los demás miran.
+- Quien se va de la sala pierde.
 - Gana el último con vidas.
 
 ## Límites conocidos

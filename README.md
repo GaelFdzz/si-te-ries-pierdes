@@ -77,7 +77,7 @@ Las decisiones, la estructura y los mensajes entre jugadores están en [`PROYECT
 ## Límites conocidos
 
 - Algunas redes pueden impedir la conexión entre jugadores.
-- El detector puede equivocarse. Falta ajustarlo con más personas reales.
+- El detector puede equivocarse. Falta probarlo y ajustarlo con personas reales.
 - YouTube puede mostrar anuncios, y algunos videos no permiten verse fuera de su sitio.
 
 ## Derechos

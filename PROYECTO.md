@@ -37,7 +37,7 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 ```
 src/
   components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face, LobbyFace, Icon, PopIn,
-                Settings, Challenges, Roulette
+                Settings, Challenges, Roulette, Me, Tabs, Dialog
   hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
   lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js, motion.js,
                 settings.js, roulette.js, text.js
@@ -51,7 +51,9 @@ La conexión (PeerJS), el reproductor y la detección van en hooks; los componen
 1. El anfitrión elige las vidas y si habrá ruleta, crea la sala y obtiene un código o enlace.
 2. Los jugadores entran, escriben su nombre y pulsan **Estoy listo** (permite el sonido).
 3. Cualquiera pega un enlace de YouTube; el anfitrión lo agrega a la cola.
-4. El anfitrión controla reproducir, pausar y pasar al siguiente.
+4. El anfitrión empieza la partida, que pone el primer video de la cola. También controla pausar y pasar al siguiente.
+
+En la sala, la pantalla va arriba y las caras justo debajo. Entre ambas, una sola barra dice qué pasa, quién falta y qué sigue. Al lado quedan los pasos y controles de cada quien, y las pestañas de videos y retos. En PC todo cabe sin desplazarse.
 
 El anfitrión es la única fuente de verdad: los demás le piden cambios y él avisa a todos.
 

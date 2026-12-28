@@ -276,7 +276,7 @@ input {
 .queue img { flex: none; border-radius: 0.4rem; object-fit: cover; background: var(--plum); }
 
 .dialog {
-  width: min(30rem, 100% - 2rem);
+  width: min(34rem, 100% - 2rem);
   max-height: calc(100dvh - 2rem);
   margin: auto;
   padding: 0;
@@ -286,9 +286,34 @@ input {
   color: #fff;
 }
 .dialog::backdrop { background: rgb(20 8 26 / 0.7); }
-.dialog > div { display: grid; gap: 1.25rem; padding: 1.5rem; }
+.dialog > div { display: grid; gap: 1.25rem; padding: 1.5rem 1.5rem 0; }
 .dialog h2 { font-size: 1.6rem; }
-.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.devices { display: grid; gap: 1rem; }
+.devices .camera { width: min(100%, 13rem); margin: 0 auto; background: var(--ink); }
+.devices label { display: grid; gap: 0.35rem; font-weight: 600; }
+.devices .meter { margin-top: 0.6rem; background: var(--ink); }
+.devices .meter i { transform: scaleX(0); }
+.devices .empty { margin-top: 0.4rem; }
+.devices .form-message { min-height: 0; color: #ff9db0; }
+.devices .form-message:empty { display: none; }
+.device-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.6rem;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+select:disabled { opacity: 0.6; }
+.dialog .tabs { border-color: var(--ink); }
+
+/* Siempre a la vista, aunque haya que desplazarse. */
+.dialog-actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding-block: 0.75rem 1.25rem; background: var(--plum); }
 
 @media (max-width: 760px) {
   .lobby { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }

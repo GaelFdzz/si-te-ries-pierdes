@@ -37,7 +37,8 @@ export default function Me({ me, camera, detector }) {
       <p className="form-message" role="status">{camera.problem}</p>
       {camera.stream && (
         <>
-          <Detector stream={camera.stream} {...detector} />
+          {/* Otra cámara ve la cara distinto, así que hay que calibrar de nuevo. */}
+          <Detector key={camera.stream.getVideoTracks()[0]?.id} stream={camera.stream} {...detector} />
           <button className="button" onClick={camera.toggleMute}>
             <Icon name={camera.muted ? 'mic-off' : 'mic'} />
             {camera.muted ? 'Activar micrófono' : 'Silenciar micrófono'}

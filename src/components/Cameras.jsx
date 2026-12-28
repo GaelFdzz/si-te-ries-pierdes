@@ -5,7 +5,7 @@ import { Lives } from './Game.jsx'
 import Icon from './Icon.jsx'
 import PopIn from './PopIn.jsx'
 
-function Video({ stream, own }) {
+export function Video({ stream, own }) {
   const ref = useRef(null)
   useEffect(() => {
     ref.current.srcObject = stream

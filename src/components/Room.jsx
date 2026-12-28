@@ -3,6 +3,7 @@ import { useCalls } from '../hooks/useCalls.js'
 import { useCamera } from '../hooks/useCamera.js'
 import Cameras from './Cameras.jsx'
 import Challenges from './Challenges.jsx'
+import Devices from './Devices.jsx'
 import Dialog from './Dialog.jsx'
 import Game from './Game.jsx'
 import Icon from './Icon.jsx'
@@ -97,6 +98,10 @@ export default function Room({ game }) {
     else game.leave()
   }
 
+  // Las reglas no cambian a media partida; la cámara y el micrófono son de cada quien.
+  const canSetRoom = isHost && !inPlay
+  const devices = <Devices camera={camera} locked={alive} />
+
   const lists = [{
     title: 'Videos',
     count: room.queue.length,
@@ -123,11 +128,9 @@ export default function Room({ game }) {
           <CopyLink code={game.code} />
         </div>
         <p className="rules">{summaryOf(room.settings)}</p>
-        {isHost && !inPlay && (
-          <button className="link-button" onClick={() => setDialog('settings')}>
-            <Icon name="settings" /><span>Configurar</span>
-          </button>
-        )}
+        <button className="link-button" onClick={() => setDialog('settings')}>
+          <Icon name="settings" /><span>Configurar</span>
+        </button>
         <button className="link-button" onClick={leave}>
           <Icon name="exit" /><span>{isHost ? 'Cerrar sala' : 'Salir'}</span>
         </button>
@@ -168,9 +171,14 @@ export default function Room({ game }) {
 
       <p className="sr-only" role="status">{notice?.text}</p>
 
-      {dialog === 'settings' && !inPlay && (
-        <Dialog title="Configuración" onClose={() => setDialog(null)}>
-          <Settings settings={room.settings} onChange={game.changeSettings} />
+      {dialog === 'settings' && (
+        <Dialog title={canSetRoom ? 'Configuración' : 'Cámara y micrófono'} onClose={() => setDialog(null)}>
+          {canSetRoom ? (
+            <Tabs tabs={[
+              { title: 'Sala', content: <Settings settings={room.settings} onChange={game.changeSettings} /> },
+              { title: 'Cámara y micrófono', content: devices },
+            ]} />
+          ) : devices}
           <div className="dialog-actions">
             <button className="button button-main" onClick={() => setDialog(null)}>Listo</button>
           </div>

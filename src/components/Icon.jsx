@@ -43,6 +43,26 @@ const SHAPES = {
   ),
   mic: MIC,
   crown: solid('M3.5 8 8 11.5 12 5.2l4 6.3L20.5 8l-1.7 10.3H5.2Z', 2.4),
+  pause: (
+    <>
+      <rect x="5" y="4" width="5" height="16" rx="1.8" stroke="none" />
+      <rect x="14" y="4" width="5" height="16" rx="1.8" stroke="none" />
+    </>
+  ),
+  sound: (
+    <>
+      {solid('M3.5 9.5h3.5L11.5 5.5v13L7 14.5H3.5Z', 2)}
+      {line('M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.2a8.2 8.2 0 0 1 0 11.6', 2.4)}
+    </>
+  ),
+  'sound-off': (
+    <>
+      {solid('M3.5 9.5h3.5L11.5 5.5v13L7 14.5H3.5Z', 2)}
+      {line('m16 9.5 5 5M21 9.5l-5 5', 2.4)}
+    </>
+  ),
+  expand: line('M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', 2.8),
+  shrink: line('M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5', 2.8),
   settings: (
     <>
       {line('M3.5 7.5h17M3.5 16.5h17', 2.8)}

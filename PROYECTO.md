@@ -54,7 +54,7 @@ La conexión (PeerJS), el reproductor y la detección van en hooks; los componen
 3. Cualquiera pega un enlace de YouTube; el anfitrión lo agrega a la cola.
 4. El anfitrión empieza la partida, que pone el primer video de la cola. También controla pausar y pasar al siguiente.
 
-En la sala, la pantalla va arriba y las caras justo debajo. Entre ambas, una sola barra dice qué pasa, quién falta y qué sigue. Al lado quedan los pasos y controles de cada quien, y las pestañas de videos y retos. En PC todo cabe sin desplazarse.
+En la sala, la pantalla va arriba y las caras justo debajo. A su derecha, el anfitrión tiene el botón **Siguiente**; en celular va debajo. Entre ambas, una sola barra dice qué pasa, quién falta y qué sigue. Al lado quedan los pasos y controles de cada quien, y las pestañas de videos y retos. En PC todo cabe sin desplazarse.
 
 El anfitrión es la única fuente de verdad: los demás le piden cambios y él avisa a todos.
 

@@ -69,10 +69,12 @@ export default function Game({ room, item, myId, isHost, notice, onStart, onCanc
       <Icon name={over ? 'again' : 'flag'} />{over ? 'Nueva partida' : 'Empezar partida'}
     </button>
   )
+  // En pantallas anchas, el siguiente video se pone desde el botón junto a la pantalla.
+  const skips = item && queue.length > 0
   const video = isHost && (item || queue.length > 0) && (
-    <button className="button" onClick={onNext} disabled={held}>
-      <Icon name={!item ? 'play' : queue.length > 0 ? 'next' : 'stop'} />
-      {!item ? 'Solo ver' : queue.length > 0 ? 'Siguiente video' : 'Terminar video'}
+    <button className={`button ${skips ? 'only-narrow' : ''}`} onClick={onNext} disabled={held}>
+      <Icon name={!item ? 'play' : skips ? 'next' : 'stop'} />
+      {skips ? 'Siguiente video' : item ? 'Terminar video' : phase === 'playing' ? 'Poner video' : 'Solo ver'}
     </button>
   )
 

@@ -98,6 +98,7 @@ export default function Room({ game }) {
     else game.leave()
   }
 
+  const canSkip = Boolean(item) && room.queue.length > 0 && !spin
   // Las reglas no cambian a media partida; la cámara y el micrófono son de cada quien.
   const canSetRoom = isHost && !inPlay
   const devices = <Devices camera={camera} locked={alive} />
@@ -136,19 +137,27 @@ export default function Room({ game }) {
         </button>
       </header>
 
-      <main>
-        <div className={`stage ${spin ? 'stage-held' : ''}`}>
+      <main className={isHost ? 'with-next' : ''}>
+        <div className="theater">
+          <div className={`stage ${spin ? 'stage-held' : ''}`}>
+            {isHost && (
+              <HostPlayer item={item} held={Boolean(spin)} onStatus={game.setStatus} onEnded={game.next}
+                onError={game.reportError} setClock={game.setClock} />
+            )}
+            {!isHost && ready && <GuestPlayer playback={playback} onError={game.reportError} />}
+            {spin && (
+              <Roulette key={spin.id} spin={spin} myId={myId} isHost={isHost}
+                onSpin={game.spin} onFinish={game.finishSpin} />
+            )}
+            {!spin && (!item || !ready) && (
+              <Curtain room={room} code={game.code} isHost={isHost} ready={ready} onReady={game.ready} />
+            )}
+          </div>
           {isHost && (
-            <HostPlayer item={item} held={Boolean(spin)} onStatus={game.setStatus} onEnded={game.next}
-              onError={game.reportError} setClock={game.setClock} />
-          )}
-          {!isHost && ready && <GuestPlayer playback={playback} onError={game.reportError} />}
-          {spin && (
-            <Roulette key={spin.id} spin={spin} myId={myId} isHost={isHost}
-              onSpin={game.spin} onFinish={game.finishSpin} />
-          )}
-          {!spin && (!item || !ready) && (
-            <Curtain room={room} code={game.code} isHost={isHost} ready={ready} onReady={game.ready} />
+            <button className="next" onClick={game.next} disabled={!canSkip}
+              title={canSkip ? `Sigue el video de ${room.queue[0].addedBy}` : 'No hay otro video en la cola'}>
+              <Icon name="next" />Siguiente
+            </button>
           )}
         </div>
         <Game room={room} item={item} myId={myId} isHost={isHost} notice={notice}

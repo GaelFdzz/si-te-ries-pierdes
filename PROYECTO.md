@@ -59,6 +59,8 @@ En la sala, la pantalla va arriba y las caras justo debajo. A su derecha, el anf
 
 Los controles del video son propios y van debajo, sin la barra de YouTube. Pausar y adelantar son del anfitrión; el volumen y la pantalla completa, de cada quien. La pantalla completa incluye las caras. YouTube no permite ocultar el título que muestra al iniciar, pausar o terminar, ni poner nada encima de su reproductor.
 
+`legal.html` reúne la privacidad, los términos y los créditos. Hay que revisarla, y cambiar su fecha, cuando el juego guarde otros datos o use otro servicio. `npm run build` crea `licencias.txt` con las licencias de lo que se incluye.
+
 El anfitrión es la única fuente de verdad: los demás le piden cambios y él avisa a todos.
 
 ## Mensajes entre jugadores

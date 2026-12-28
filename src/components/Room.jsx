@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCalls } from '../hooks/useCalls.js'
 import { useCamera } from '../hooks/useCamera.js'
+import { gsap, isCalm, useGSAP } from '../lib/motion.js'
 import Cameras from './Cameras.jsx'
 import Game from './Game.jsx'
+import Icon from './Icon.jsx'
 import { GuestPlayer, HostPlayer } from './Player.jsx'
 import Queue from './Queue.jsx'
 
 const NOTICE_MS = 6000
+const COPIED = 'Enlace copiado'
 
 function Invite({ code }) {
   const [label, setLabel] = useState('Copiar enlace')
@@ -15,7 +18,7 @@ function Invite({ code }) {
     try {
       const { origin, pathname } = window.location
       await navigator.clipboard.writeText(`${origin}${pathname}#${code}`)
-      setLabel('Enlace copiado')
+      setLabel(COPIED)
     } catch {
       setLabel('Comparte el código')
     }
@@ -25,7 +28,9 @@ function Invite({ code }) {
   return (
     <div className="invite">
       <span>Sala <strong>{code}</strong></span>
-      <button className="button" onClick={copy}>{label}</button>
+      <button className="button" onClick={copy}>
+        <Icon name={label === COPIED ? 'check' : 'copy'} />{label}
+      </button>
     </div>
   )
 }
@@ -44,6 +49,23 @@ function useNotice(notice) {
   return notice && notice.id !== hidden ? notice : null
 }
 
+function Notice({ notice }) {
+  const ref = useRef(null)
+  const isFault = Boolean(notice?.playerId)
+
+  useGSAP(() => {
+    if (!notice || isCalm()) return
+    gsap.fromTo(ref.current, { scale: isFault ? 0.6 : 0.9, rotation: isFault ? -3 : 0 },
+      { scale: 1, rotation: 0, duration: 0.55, ease: isFault ? 'back.out(3)' : 'back.out(1.5)' })
+  }, [notice?.id])
+
+  return (
+    <p ref={ref} className={`notice ${isFault ? 'notice-fault' : ''}`} role="status">
+      {notice?.text}
+    </p>
+  )
+}
+
 export default function Room({ game }) {
   const { room, item, isHost, myId, playback } = game
   const camera = useCamera()
@@ -52,7 +74,6 @@ export default function Room({ game }) {
   })
   const me = room.players.find((player) => player.id === myId)
   const notice = useNotice(room.notice)
-  const caught = notice?.playerId ?? null
   const alive = room.game.phase === 'playing' && me?.lives > 0
   const running = (isHost ? room.status : playback?.status) === 'playing'
   const waiting = room.players.filter((player) => !player.ready).length
@@ -62,7 +83,7 @@ export default function Room({ game }) {
       <header>
         <Invite code={game.code} />
         <button className="link-button" onClick={game.leave}>
-          {isHost ? 'Cerrar sala' : 'Salir'}
+          <Icon name="exit" />{isHost ? 'Cerrar sala' : 'Salir'}
         </button>
       </header>
 
@@ -76,7 +97,8 @@ export default function Room({ game }) {
           {!isHost && !me?.ready && (
             <div className="curtain">
               <p>Pon cara seria. Al continuar, los videos sonarán en este dispositivo.</p>
-              <button className="button button-main" onClick={game.ready}>Estoy listo</button>
+              <button className="button button-main" onClick={game.ready}>
+                <Icon name="check" />Estoy listo</button>
             </div>
           )}
           {(isHost || me?.ready) && !item && (
@@ -94,6 +116,7 @@ export default function Room({ game }) {
           <div className="controls">
             <button className="button button-main" onClick={game.next}
               disabled={!item && room.queue.length === 0}>
+              <Icon name={!item ? 'play' : room.queue.length > 0 ? 'next' : 'stop'} />
               {!item ? 'Reproducir' : room.queue.length > 0 ? 'Siguiente video' : 'Terminar video'}
             </button>
             <p>
@@ -103,7 +126,7 @@ export default function Room({ game }) {
             </p>
           </div>
         )}
-        <p className={`notice ${caught ? 'notice-fault' : ''}`} role="status">{notice?.text}</p>
+        <Notice notice={notice} />
         <Game room={room} item={item} isHost={isHost}
           onStart={game.startGame} onCancel={game.cancelGame} />
         <Queue queue={room.queue} isHost={isHost} onAdd={game.addVideo} onRemove={game.removeVideo} />
@@ -111,7 +134,7 @@ export default function Room({ game }) {
 
       <aside>
         <Cameras players={room.players} myId={myId} streams={streams} camera={camera}
-          inGame={room.game.phase !== 'waiting'} caught={caught}
+          inGame={room.game.phase !== 'waiting'} notice={notice}
           detector={{
             counting: Boolean(alive && item && running),
             locked: alive,

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { parseVideoId, thumbnailFor } from '../lib/youtube.js'
+import Icon from './Icon.jsx'
+import PopIn from './PopIn.jsx'
 
 export default function Queue({ queue, isHost, onAdd, onRemove }) {
   const [link, setLink] = useState('')
@@ -21,7 +23,7 @@ export default function Queue({ queue, isHost, onAdd, onRemove }) {
         <input type="url" value={link} placeholder="https://youtu.be/…"
           aria-label="Enlace de YouTube" aria-invalid={invalid} aria-describedby="link-error"
           onChange={(event) => { setLink(event.target.value); setInvalid(false) }} />
-        <button className="button">Agregar video</button>
+        <button className="button"><Icon name="plus" />Agregar video</button>
       </form>
       <p id="link-error" className="form-message" role="status">
         {invalid && 'Ese enlace no es de un video de YouTube. Copia el enlace completo.'}
@@ -31,16 +33,16 @@ export default function Queue({ queue, isHost, onAdd, onRemove }) {
       ) : (
         <ol>
           {queue.map((item, index) => (
-            <li key={item.id}>
+            <PopIn key={item.id}>
               <img src={thumbnailFor(item.videoId)} alt="" width="112" height="63" />
               <span>{index === 0 ? 'Sigue el' : 'Video'} de {item.addedBy}</span>
               {isHost && (
                 <button className="link-button" onClick={() => onRemove(item.id)}
                   aria-label={`Quitar el video ${index + 1}, de ${item.addedBy}`}>
-                  Quitar
+                  <Icon name="cross" />Quitar
                 </button>
               )}
-            </li>
+            </PopIn>
           ))}
         </ol>
       )}

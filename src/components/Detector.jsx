@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLaughDetector } from '../hooks/useLaughDetector.js'
 import { AWAY_MS, CALIBRATION_MS } from '../lib/laugh.js'
+import Icon from './Icon.jsx'
 
 const EVENTS = { laugh: 'Te reíste', away: 'Saliste de cámara demasiado tiempo' }
 
@@ -43,6 +44,7 @@ export default function Detector({ stream, counting, locked, onDetecting, onFaul
     <div className="detector">
       <button className="button" onClick={calibrate}
         disabled={locked || status === 'loading' || state?.phase === 'calibrating'}>
+        <Icon name="calibrate" />
         {watching ? 'Calibrar de nuevo' : 'Calibrar cara seria'}
       </button>
       <p role="status">{messageFor(detector, last)}</p>

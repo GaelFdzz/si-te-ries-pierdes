@@ -18,6 +18,8 @@ Juego web para ver videos de YouTube en grupo, con cámaras. Quien se ríe, pier
 | Conexión entre jugadores | WebRTC con PeerJS (usar su servidor gratuito al inicio) |
 | Videos | YouTube IFrame Player API |
 | Detección de risa | MediaPipe Face Landmarker (versión web) |
+| Animaciones | GSAP (`src/lib/motion.js`); se apagan si el sistema pide menos movimiento |
+| Íconos | Propios, en `src/components/Icon.jsx` |
 
 Se necesita Node.js para desarrollar; los jugadores no instalan nada.
 
@@ -34,9 +36,9 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 
 ```
 src/
-  components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face
+  components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face, LobbyFace, Icon, PopIn
   hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
-  lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js
+  lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js, motion.js
   App.jsx
 ```
 

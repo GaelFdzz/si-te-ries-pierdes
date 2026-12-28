@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CODE_LENGTH, normalizeCode } from '../lib/code.js'
 import { cleanName, NAME_MAX } from '../lib/messages.js'
+import LobbyFace from './LobbyFace.jsx'
 
 const NAME_KEY = 'si-te-ries:nombre'
 
@@ -25,6 +26,13 @@ export default function Lobby({ connecting, error, onCreate, onJoin }) {
   const [code, setCode] = useState(() => normalizeCode(window.location.hash))
   const [invited] = useState(() => normalizeCode(window.location.hash).length === CODE_LENGTH)
   const [problem, setProblem] = useState(null)
+  const [tempted, setTempted] = useState(false)
+  const temptation = {
+    onPointerEnter: () => setTempted(true),
+    onPointerLeave: () => setTempted(false),
+    onFocus: () => setTempted(true),
+    onBlur: () => setTempted(false),
+  }
 
   const start = (action) => {
     const clean = cleanName(name)
@@ -44,13 +52,7 @@ export default function Lobby({ connecting, error, onCreate, onJoin }) {
 
   return (
     <main className="lobby">
-      <div className="lobby-face">
-        <div className="eyes" aria-hidden="true"><i /><i /></div>
-        <h1>Si te ríes, pierdes</h1>
-        <svg className="mouth" viewBox="0 0 400 90" aria-hidden="true">
-          <path d="M20 30 Q200 30 380 30" />
-        </svg>
-      </div>
+      <LobbyFace tempted={tempted} problem={message} />
 
       <form className="lobby-form" onSubmit={join} noValidate>
         <p>Vean videos juntos y aguanten la risa. El último serio gana.</p>
@@ -64,11 +66,12 @@ export default function Lobby({ connecting, error, onCreate, onJoin }) {
           <input className="code-input" value={code} autoComplete="off" autoCapitalize="characters"
             spellCheck="false" onChange={(event) => setCode(normalizeCode(event.target.value))} />
         </label>
-        <button className={`button ${invited ? 'button-main' : ''}`} disabled={connecting}>
+        <button className={`button ${invited ? 'button-main' : ''}`} disabled={connecting}
+          {...temptation}>
           Entrar a la sala
         </button>
         <button type="button" className={`button ${invited ? '' : 'button-main'}`}
-          disabled={connecting} onClick={() => start(onCreate)}>
+          disabled={connecting} onClick={() => start(onCreate)} {...temptation}>
           Crear una sala nueva
         </button>
         <p className="form-message" role="status">{connecting ? 'Conectando…' : message}</p>

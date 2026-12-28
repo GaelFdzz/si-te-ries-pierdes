@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-`npm test` ejecuta las pruebas. Para publicar, `npm run build` y subir la carpeta `dist`. MediaPipe se instala en la fase 3.
+`npm test` ejecuta las pruebas. Para publicar, `npm run build` y subir la carpeta `dist`. MediaPipe se queda fijo en la versión 0.10.35: desde la 1.0.0 envía métricas de uso a Google y exige pedir consentimiento a los jugadores.
 
 Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirve en la misma PC.
 
@@ -34,9 +34,9 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 
 ```
 src/
-  components/   Lobby, Room, Player, Queue, Cameras, Face
-  hooks/        useRoom, useYouTube, useCamera, useCalls (después: useLaughDetector)
-  lib/          room.js, messages.js, sync.js, youtube.js, code.js
+  components/   Lobby, Room, Player, Queue, Cameras, Detector, Face
+  hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
+  lib/          room.js, messages.js, sync.js, laugh.js, youtube.js, code.js
   App.jsx
 ```
 
@@ -90,12 +90,12 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 **Listo cuando:** 4 personas se ven y se oyen sin cortes. (Falta esta prueba con cámaras reales: solo se ha probado con 4 pestañas y cámaras simuladas.)
 
 ### 3. Detector de risa
-- [ ] Calibrar con cara seria durante 3 segundos
-- [ ] Medir `mouthSmileLeft`, `mouthSmileRight` y `jawOpen` contra la calibración
-- [ ] Contar risa solo si se mantiene cerca de 1 segundo
-- [ ] Avisar si la cara sale de cámara; penalizar a los 3 segundos
+- [x] Calibrar con cara seria durante 3 segundos
+- [x] Medir `mouthSmileLeft`, `mouthSmileRight` y `jawOpen` contra la calibración
+- [x] Contar risa solo si se mantiene cerca de 1 segundo
+- [x] Avisar si la cara sale de cámara; penalizar a los 3 segundos
 
-**Listo cuando:** detecta risas reales y no marca a alguien que solo está hablando. Los umbrales se ajustan probando.
+**Listo cuando:** detecta risas reales y no marca a alguien que solo está hablando. Los umbrales se ajustan probando, en `src/lib/laugh.js`. (Falta probarlo con personas reales. Las risas aún no se avisan a los demás: eso va en la fase 4.)
 
 ### 4. Juego
 - [ ] Vidas, eliminación y ganador

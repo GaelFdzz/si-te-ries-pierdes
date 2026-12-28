@@ -1,5 +1,6 @@
 // Estado de la sala. Solo el anfitrión lo cambia; estas funciones no modifican el original.
-import { cleanName } from './messages.js'
+import { DEFAULT_SETTINGS, STARTER_CHALLENGES } from './settings.js'
+import { cleanName } from './text.js'
 
 export const emptyRoom = {
   players: [],
@@ -8,6 +9,9 @@ export const emptyRoom = {
   status: 'paused',
   notice: null,
   game: { phase: 'waiting', winner: null }, // waiting, playing, over
+  settings: DEFAULT_SETTINGS,
+  challenges: STARTER_CHALLENGES,
+  spins: [], // giros pendientes; el primero es el que está en pantalla
 }
 
 /** Aviso para todos. `playerId` señala a quien cometió una falta. */

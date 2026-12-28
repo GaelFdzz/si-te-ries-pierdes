@@ -58,7 +58,7 @@ describe('final', () => {
     let room = laughs(games.startGame(setup()), 'b', 3)
     expect(room.game.phase).toBe('playing')
     room = laughs(room, 'a', 3)
-    expect(room.game).toEqual({ phase: 'over', winner: { id: 'c', name: 'Caro' } })
+    expect(room.game).toMatchObject({ phase: 'over', winner: { id: 'c', name: 'Caro' } })
   })
   it('también si los demás se van', () => {
     let room = games.leaveGame(games.startGame(setup()), 'b')

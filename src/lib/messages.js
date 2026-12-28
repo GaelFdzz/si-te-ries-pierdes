@@ -1,9 +1,5 @@
+import { cleanChallenge, cleanName } from './text.js'
 import { isVideoId } from './youtube.js'
-
-export const NAME_MAX = 20
-
-export const cleanName = (name) =>
-  String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX)
 
 const isText = (value) => typeof value === 'string'
 const isTime = (value) => Number.isFinite(value) && value >= 0
@@ -14,6 +10,8 @@ const FROM_PLAYER = {
   ready: () => true,
   ping: () => true,
   detector: (m) => typeof m.on === 'boolean',
+  add_challenge: (m) => isText(m.text) && cleanChallenge(m.text) !== '',
+  spin: (m) => isText(m.spinId),
   laughed: (m) => ['laugh', 'away'].includes(m.reason),
   add_video: (m) => isVideoId(m.videoId),
   video_error: (m) => isText(m.itemId) && Number.isInteger(m.code),
@@ -21,7 +19,9 @@ const FROM_PLAYER = {
 
 // Mensajes que acepta un jugador.
 const FROM_HOST = {
-  state: (m) => Array.isArray(m.players) && Array.isArray(m.queue) && isText(m.game?.phase),
+  state: (m) =>
+    [m.players, m.queue, m.challenges, m.spins].every(Array.isArray) &&
+    isText(m.game?.phase) && Number.isInteger(m.settings?.lives),
   playback: (m) =>
     m.item === null ||
     (isText(m.item?.id) &&

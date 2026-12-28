@@ -36,9 +36,11 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 
 ```
 src/
-  components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face, LobbyFace, Icon, PopIn
+  components/   Lobby, Room, Player, Queue, Cameras, Detector, Game, Face, LobbyFace, Icon, PopIn,
+                Settings, Challenges, Roulette
   hooks/        useRoom, useYouTube, useCamera, useCalls, useLaughDetector
-  lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js, motion.js
+  lib/          room.js, game.js, messages.js, sync.js, laugh.js, youtube.js, code.js, motion.js,
+                settings.js, roulette.js, text.js
   App.jsx
 ```
 
@@ -46,7 +48,7 @@ La conexión (PeerJS), el reproductor y la detección van en hooks; los componen
 
 ## Cómo funciona
 
-1. El anfitrión crea una sala y obtiene un código o enlace.
+1. El anfitrión elige las vidas y si habrá ruleta, crea la sala y obtiene un código o enlace.
 2. Los jugadores entran, escriben su nombre y pulsan **Estoy listo** (permite el sonido).
 3. Cualquiera pega un enlace de YouTube; el anfitrión lo agrega a la cola.
 4. El anfitrión controla reproducir, pausar y pasar al siguiente.
@@ -61,11 +63,13 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 | `ready` | jugador → anfitrión | |
 | `ping` | jugador → anfitrión | |
 | `add_video` | jugador → anfitrión | `videoId` |
-| `state` | anfitrión → todos | `players`, `queue`, `notice`, `game` |
+| `state` | anfitrión → todos | `players`, `queue`, `notice`, `game`, `settings`, `challenges`, `spins` |
 | `playback` | anfitrión → todos | `item` (`id`, `videoId`, `addedBy`), `status`, `time` |
 | `video_error` | jugador → anfitrión | `itemId`, `code` |
 | `detector` | jugador → anfitrión | `on` |
 | `laughed` | jugador → anfitrión | `reason` (`laugh` o `away`) |
+| `add_challenge` | jugador → anfitrión | `text` |
+| `spin` | jugador → anfitrión | `spinId` |
 
 ## Sincronización
 
@@ -105,15 +109,29 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 - [x] Aviso de quién se rió
 - [x] Nueva partida
 
+### 5. Configuración y ruleta de retos
+- [x] Pantalla de configuración antes de crear la sala; el anfitrión la cambia entre partidas
+- [x] Retos de los jugadores o solo del anfitrión, con 8 de ejemplo
+- [x] Ruleta al quedar fuera o en cada vida perdida
+
 ## Reglas (propuesta, se pueden cambiar)
 
-- Cada jugador tiene 3 vidas.
+- Cada jugador tiene 3 vidas; se pueden elegir de 1 a 5.
 - Cada risa quita una, con 5 segundos de protección después.
 - Salir de cámara 3 segundos también quita una vida.
 - Las faltas solo cuentan mientras suena un video.
 - Juega quien pulsó **Estoy listo** y calibró su cara; hacen falta 2. Los demás miran.
 - Quien se va de la sala pierde.
 - Gana el último con vidas.
+
+### Ruleta (opcional)
+
+- Gira al quedar fuera; se puede cambiar para que gire en cada vida perdida.
+- El video se pausa hasta cerrar el reto, así que nadie pierde vidas mientras tanto.
+- Gira quien perdió, o el anfitrión en su lugar. El anfitrión sortea el resultado y todos ven el mismo.
+- El anfitrión marca el reto como cumplido o lo salta.
+- Si dos personas pierden casi a la vez, los giros hacen fila. El ganador se anuncia al terminar los retos.
+- Hacen falta 2 retos. Caben 40; la ruleta sortea hasta 12 en cada giro.
 
 ## Límites conocidos
 

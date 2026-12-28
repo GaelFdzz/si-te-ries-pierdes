@@ -179,6 +179,16 @@ input {
 .camera-controls { margin-top: 1.25rem; }
 .camera-controls p { margin-top: 0.5rem; }
 .camera-controls .form-message { color: #ff9db0; }
+.detector { margin-top: 0.75rem; }
+.meter {
+  height: 0.75rem;
+  margin-top: 0.6rem;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--plum);
+}
+.meter i { display: block; height: 100%; background: var(--yellow); transform-origin: left; transition: transform 0.1s linear; }
+.meter-full i { background: var(--tongue); }
 .face { height: 62%; }
 .face-skin { fill: var(--yellow); }
 .face-waiting .face-skin { fill: var(--lilac); }

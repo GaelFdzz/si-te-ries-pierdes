@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import Detector from './Detector.jsx'
 import Face from './Face.jsx'
 
 function Video({ stream, own }) {
@@ -48,6 +49,7 @@ export default function Cameras({ players, myId, streams, camera }) {
         )}
         {camera.stream && camera.muted && <p>Nadie te oye.</p>}
         <p className="form-message" role="status">{camera.problem}</p>
+        {camera.stream && <Detector stream={camera.stream} />}
       </div>
     </section>
   )

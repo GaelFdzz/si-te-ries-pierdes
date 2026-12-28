@@ -34,8 +34,8 @@ Para probar la cámara desde un celular se necesita HTTPS; `localhost` solo sirv
 
 ```
 src/
-  components/   Lobby, Room, Player, Queue, PlayerList, Face (después: Cameras)
-  hooks/        useRoom, useYouTube (después: useLaughDetector)
+  components/   Lobby, Room, Player, Queue, Cameras, Face
+  hooks/        useRoom, useYouTube, useCamera, useCalls (después: useLaughDetector)
   lib/          room.js, messages.js, sync.js, youtube.js, code.js
   App.jsx
 ```
@@ -83,11 +83,11 @@ El anfitrión es la única fuente de verdad: los demás le piden cambios y él a
 **Listo cuando:** dos dispositivos en redes distintas ven el mismo video con menos de 1 segundo de diferencia. (Falta esta prueba: solo se ha medido entre dos pestañas de la misma PC, con unos 0.4 segundos.)
 
 ### 2. Cámaras
-- [ ] Pedir permiso de cámara y micrófono
-- [ ] Mostrar las cámaras de todos (conexión directa entre cada par)
-- [ ] Silenciar micrófono
+- [x] Pedir permiso de cámara y micrófono
+- [x] Mostrar las cámaras de todos (conexión directa entre cada par)
+- [x] Silenciar micrófono
 
-**Listo cuando:** 4 personas se ven y se oyen sin cortes.
+**Listo cuando:** 4 personas se ven y se oyen sin cortes. (Falta esta prueba con cámaras reales: solo se ha probado con 4 pestañas y cámaras simuladas.)
 
 ### 3. Detector de risa
 - [ ] Calibrar con cara seria durante 3 segundos

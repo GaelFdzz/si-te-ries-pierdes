@@ -42,17 +42,19 @@ export default function Detector({ stream, counting, locked, onDetecting, onFaul
 
   return (
     <div className="detector">
-      <button className="button" onClick={calibrate}
-        disabled={locked || status === 'loading' || state?.phase === 'calibrating'}>
-        <Icon name="calibrate" />
-        {watching ? 'Calibrar de nuevo' : 'Calibrar cara seria'}
-      </button>
       <p role="status">{messageFor(detector, last)}</p>
       {watching && (
         <div className={`meter ${level >= 1 ? 'meter-full' : ''}`} role="img"
           aria-label="Qué tan cerca estás de reírte">
           <i style={{ transform: `scaleX(${level})` }} />
         </div>
+      )}
+      {!(watching && locked) && (
+        <button className={watching ? 'link-button' : 'button button-main'} onClick={calibrate}
+          disabled={locked || status === 'loading' || state?.phase === 'calibrating'}>
+          <Icon name="calibrate" />
+          {watching ? 'Calibrar de nuevo' : 'Calibrar cara seria'}
+        </button>
       )}
     </div>
   )

@@ -29,6 +29,23 @@ describe('empezar', () => {
   })
 })
 
+describe('preparación', () => {
+  const missing = (room, id = 'a') => games.pendingToPlay(room, id)
+  it('dice quién falta y qué le falta', () => {
+    expect(missing(setup())).toBe(null)
+    expect(missing(setup(['a', 'b']))).toBe('Falta que Caro calibre su cara seria.')
+    expect(missing(setup(['a', 'b']), 'c')).toBe('Te falta calibrar tu cara seria.')
+    expect(missing(setup(['c']))).toBe('Faltan por prepararse: tú y Beto.')
+    expect(missing(rooms.emptyRoom)).toBe('Invita a alguien más para jugar.')
+  })
+  it('empezar pone el primer video de la cola, sin cortar el que ya suena', () => {
+    const queued = rooms.addVideo(setup(), { id: '2', videoId: 'y', playerId: 'a' })
+    expect(games.startGame(queued).current.id).toBe('1')
+    const started = games.startGame({ ...queued, current: null })
+    expect([started.current.id, started.queue]).toEqual(['2', []])
+  })
+})
+
 describe('faltas', () => {
   it('quitan una vida y avisan quién fue', () => {
     const room = games.fault(games.startGame(setup()), 'b', 'laugh', 0)

@@ -1,6 +1,6 @@
 // Reglas de la partida. Igual que en room.js, solo las aplica el anfitrión.
 import { PROTECTION_MS } from './laugh.js'
-import { removePlayer, say } from './room.js'
+import { nextVideo, removePlayer, say } from './room.js'
 import { dropSpins, queueSpin } from './roulette.js'
 
 export const MIN_PLAYERS = 2
@@ -20,11 +20,29 @@ export const setDetecting = (room, id, detecting) => ({
   players: room.players.map((p) => (p.id === id ? { ...p, detecting } : p)),
 })
 
-/** Empieza una partida, o una nueva. Quien no tiene detector se queda mirando. */
+/** Qué falta para jugar, dicho para `myId`. Nulo si no falta nada. */
+export function pendingToPlay({ players }, myId) {
+  if (players.length < MIN_PLAYERS) return 'Invita a alguien más para jugar.'
+  const pending = players.filter((p) => !canPlay(p))
+  if (pending.length === 0) return null
+  if (pending.length > 1) {
+    const names = pending.map((p) => (p.id === myId ? 'tú' : p.name))
+    return `Faltan por prepararse: ${new Intl.ListFormat('es').format(names)}.`
+  }
+  const [{ id, name, ready }] = pending
+  if (id === myId) return ready ? 'Te falta calibrar tu cara seria.' : 'Te falta pulsar Estoy listo.'
+  return `Falta que ${name} ${ready ? 'calibre su cara seria' : 'pulse Estoy listo'}.`
+}
+
+/**
+ * Empieza una partida, o una nueva. Quien no tiene detector se queda mirando.
+ * Si no hay un video puesto, pone el primero de la cola.
+ */
 export function startGame(room) {
   if (room.players.filter(canPlay).length < MIN_PLAYERS) return room
+  const ready = room.current || room.queue.length === 0 ? room : nextVideo(room)
   return {
-    ...room,
+    ...ready,
     // Las vidas se guardan aquí: la configuración puede cambiar antes de la siguiente.
     game: { phase: 'playing', winner: null, lives: room.settings.lives },
     spins: [],

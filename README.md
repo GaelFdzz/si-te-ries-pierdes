@@ -4,6 +4,8 @@
 
 # Si te ríes, pierdes
 
+**[Jugar ahora](https://gaelfdzz.github.io/si-te-ries-pierdes/)**
+
 Juego web para ver videos de YouTube con tus amigos, con las cámaras encendidas. El juego detecta quién se ríe y le quita una vida. Gana la última persona que siga seria.
 
 Se juega desde el navegador, en PC o celular, sin instalar nada ni crear una cuenta.
